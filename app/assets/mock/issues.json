@@ -1,0 +1,212 @@
+[
+  {
+    "id": "1",
+    "category": "정치",
+    "title": "대통령실 특별감찰관 임명 재추진 논란",
+    "updatedAt": "2026-07-03T14:49:00+09:00",
+    "sources": 14,
+    "views": 15200,
+    "stages": 4,
+    "politicalDistribution": { "progressive": 35, "moderate": 25, "conservative": 40 },
+    "objectiveFact": "대통령실이 오늘 오전 특별감찰관 임명과 관련해 \"적법한 절차에 따라 진행 중\"이라고 밝혔다. 야당은 임명 지연이 견제 기능 회피라고 비판하며 국회 차원의 촉구 결의안을 추진 중이다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"야당의 정치 공세일 뿐, 정부는 적법한 절차를 밟고 있다\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"공식 기간은 300일, 관련 법령상 검토 절차가 남아있는 상태\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"감찰 공백이 길어지며 국회 차원의 견제 기능이 무력화되고 있다\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "감찰 공백에 따른 견제 기능 약화 우려" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "임명 요건과 공식 기간, 검토 절차 정리" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "절차 지연 아닌 정치 공세, 정부 입장 옹호" } ]
+    }
+  },
+  {
+    "id": "2",
+    "category": "경제",
+    "title": "기준금리 동결 결정... 물가·성장 딜레마",
+    "updatedAt": "2026-07-03T14:10:00+09:00",
+    "sources": 11,
+    "views": 22100,
+    "stages": 3,
+    "politicalDistribution": { "progressive": 25, "moderate": 45, "conservative": 30 },
+    "objectiveFact": "한국은행이 기준금리를 현 수준에서 동결한다고 발표했다. 소비자 물가 상승률은 최근 3개월 연속 둔화 추세를 보였으나, 가계부채 부담을 고려한 결정이라는 설명이 뒤따랐다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"물가 안정을 우선한 신중한 통화정책\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"인하 시점은 하반기로 넘어갈 가능성이 크다\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"가계부채 부담 여전, 인하 시점을 놓쳤다는 비판도\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "가계부채 부담 여전... 인하 시점 놓쳤다 비판" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "한은, 기준금리 동결... 인하 시점은 하반기로" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "물가 안정 우선한 신중한 통화정책 긍정적" } ]
+    }
+  },
+  {
+    "id": "3",
+    "category": "사회",
+    "title": "여야, 원 구성 두고 네 탓 공방 장기화",
+    "updatedAt": "2026-07-03T13:52:00+09:00",
+    "sources": 9,
+    "views": 18400,
+    "stages": 2,
+    "politicalDistribution": { "progressive": 38, "moderate": 20, "conservative": 42 },
+    "objectiveFact": "국회 원 구성 협상이 상임위원장 배분 문제로 3주째 표류하고 있다. 여야는 협상 결렬의 책임을 서로에게 돌리며 장외 공방을 이어가고 있다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"야당의 무리한 요구가 협상을 파행으로 이끌었다\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"상임위원장 배분 이견이 협상 지연의 핵심 쟁점\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"여당의 일방적 밀어붙이기가 협상 결렬을 불렀다\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "여당發 강행 처리 시도가 협상 판 깼다" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "원 구성 협상, 상임위원장 배분이 관건" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "야당 무리한 요구가 협상 파행 자초" } ]
+    }
+  },
+  {
+    "id": "4",
+    "category": "경제",
+    "title": "수출 증가세 둔화... 하반기 전망 엇갈려",
+    "updatedAt": "2026-07-03T11:58:00+09:00",
+    "sources": 6,
+    "views": 39100,
+    "stages": 1,
+    "politicalDistribution": { "progressive": 30, "moderate": 40, "conservative": 30 },
+    "objectiveFact": "6월 수출 증가율이 전월 대비 둔화된 것으로 집계됐다. 반도체 수출은 견조했으나 자동차·철강 등 주력 품목의 부진이 겹쳤다는 분석이다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"반도체 훈풍은 지속, 구조개혁으로 대응해야\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"품목별 온도차 뚜렷, 하반기 전망은 유동적\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"제조업 전반의 경기 둔화 신호로 봐야 한다\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "제조업 전반 경기 둔화 신호... 정책 대응 필요" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "품목별 온도차... 반도체는 견조, 나머지는 부진" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "반도체 훈풍 지속, 구조개혁으로 돌파해야" } ]
+    }
+  },
+  {
+    "id": "5",
+    "category": "IT",
+    "title": "애플 WWDC 2026 주요 발표 총정리",
+    "updatedAt": "2026-07-03T10:30:00+09:00",
+    "sources": 8,
+    "views": 92500,
+    "stages": 1,
+    "politicalDistribution": { "progressive": 33, "moderate": 34, "conservative": 33 },
+    "objectiveFact": "애플이 WWDC 2026에서 차기 운영체제와 AI 기반 신기능을 공개했다. 새 기능은 올가을 정식 출시될 예정이다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"애플 AI 전략, 시장 기대에 부합한다\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"예상보다 조용했던 발표, 반응은 엇갈려\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"빅테크 AI 경쟁 심화에 대한 우려도 나온다\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "빅테크 AI 경쟁 심화... 우려의 목소리도" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "WWDC 2026, 예상보다 조용했던 발표" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "애플 AI 전략, 시장 기대에 부합" } ]
+    }
+  },
+  {
+    "id": "6",
+    "category": "스포츠",
+    "title": "손흥민, 새 시즌 첫 골... 팀 승리 견인",
+    "updatedAt": "2026-07-03T09:45:00+09:00",
+    "sources": 5,
+    "views": 78600,
+    "stages": 1,
+    "politicalDistribution": { "progressive": 33, "moderate": 34, "conservative": 33 },
+    "objectiveFact": "손흥민이 새 시즌 개막전에 선발 출전해 후반전 골을 기록했다. 팀은 이 골에 힘입어 승리했다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"손흥민, 순조로운 시즌 출발을 알렸다\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"개막전 골로 시즌 스타트를 끊었다\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"팬들의 환호 속에 완벽한 시즌 개막\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "손흥민 활약에 팬들 환호" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "손흥민, 개막전 골로 시즌 스타트" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "손흥민, 순조로운 시즌 출발" } ]
+    }
+  },
+  {
+    "id": "7",
+    "category": "IT",
+    "title": "삼성 갤럭시 AI 기능 대규모 업데이트",
+    "updatedAt": "2026-07-03T09:10:00+09:00",
+    "sources": 7,
+    "views": 45300,
+    "stages": 1,
+    "politicalDistribution": { "progressive": 30, "moderate": 40, "conservative": 30 },
+    "objectiveFact": "삼성전자가 갤럭시 시리즈에 대규모 AI 기능 업데이트를 배포했다. 실시간 번역과 사진 편집 기능이 핵심으로 꼽힌다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"국산 AI 경쟁력을 보여준 업데이트\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"기능은 늘었지만 실사용성은 지켜봐야\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"AI 기능 확대에 따른 개인정보 이슈도 함께 논의돼야\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "AI 기능 확대... 개인정보 보호 논의 필요" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "기능은 늘었지만 실사용성은 지켜봐야" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "국산 AI 경쟁력 보여준 이번 업데이트" } ]
+    }
+  },
+  {
+    "id": "8",
+    "category": "스포츠",
+    "title": "한국 야구 대표팀, 아시아 챔피언십 진출",
+    "updatedAt": "2026-07-03T08:30:00+09:00",
+    "sources": 4,
+    "views": 12300,
+    "stages": 1,
+    "politicalDistribution": { "progressive": 33, "moderate": 34, "conservative": 33 },
+    "objectiveFact": "한국 야구 대표팀이 예선전을 승리로 마치며 아시아 챔피언십 본선에 진출했다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"탄탄한 마운드 운영이 진출을 이끌었다\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"본선에서도 순조로운 흐름을 이어갈지 주목\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"젊은 선수들의 성장이 돋보인 예선이었다\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "젊은 선수들 성장 돋보인 예선전" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "본선 진출, 순조로운 흐름 이어갈지 주목" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "탄탄한 마운드 운영이 이끈 본선行" } ]
+    }
+  },
+  {
+    "id": "9",
+    "category": "국제",
+    "title": "G7 정상회의, 기후변화 공동성명 채택",
+    "updatedAt": "2026-07-03T07:55:00+09:00",
+    "sources": 10,
+    "views": 9800,
+    "stages": 1,
+    "politicalDistribution": { "progressive": 40, "moderate": 30, "conservative": 30 },
+    "objectiveFact": "G7 정상들이 기후변화 대응을 위한 공동성명을 채택했다. 구체적 이행 계획은 후속 실무회의에서 논의하기로 했다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"선언적 의미에 그칠 수 있다는 우려도 나온다\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"구체적 이행 계획은 후속 회의로 넘어갔다\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"기후 위기 대응의 중요한 진전으로 평가된다\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "기후 위기 대응 진전... 공동성명 의미 커" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "이행 계획은 후속 실무회의로 넘겨" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "선언적 의미에 그칠 수 있다는 우려" } ]
+    }
+  },
+  {
+    "id": "10",
+    "category": "사회",
+    "title": "전국 폭염 특보 발령... 한낮 최고 38도",
+    "updatedAt": "2026-07-03T07:00:00+09:00",
+    "sources": 6,
+    "views": 31200,
+    "stages": 1,
+    "politicalDistribution": { "progressive": 33, "moderate": 34, "conservative": 33 },
+    "objectiveFact": "기상청이 전국 대부분 지역에 폭염 특보를 발령했다. 한낮 최고기온은 38도까지 오를 것으로 예보됐다.",
+    "biasQuotes": [
+      { "lean": "conservative", "outlet": "조선일보", "quote": "\"온열질환 예방 수칙 준수가 중요하다\"" },
+      { "lean": "moderate", "outlet": "한국경제", "quote": "\"폭염 장기화에 따른 전력 수급 관리 필요\"" },
+      { "lean": "progressive", "outlet": "한겨레", "quote": "\"기후 위기에 따른 폭염 일수 증가 추세\"" }
+    ],
+    "articlesBySide": {
+      "progressive": [ { "outlet": "한겨레", "headline": "기후 위기發 폭염 일수 증가 추세" } ],
+      "moderate": [ { "outlet": "한국경제", "headline": "폭염 장기화, 전력 수급 관리 비상" } ],
+      "conservative": [ { "outlet": "조선일보", "headline": "온열질환 예방 수칙 준수 당부" } ]
+    }
+  }
+]

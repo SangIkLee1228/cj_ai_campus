@@ -1,0 +1,44 @@
+{
+  "nickname": "홍길동 님",
+  "loginProvider": "카카오 계정으로 로그인됨",
+  "oneMonth": {
+    "totalViewed": 208,
+    "description": "최근 30일간 208건의 기사를 읽었습니다. 그 중 경제 섹션 기사가 가장 많습니다.",
+    "dailyTrend": [
+      { "label": "06.04", "value": 40 },
+      { "label": "06.11", "value": 70 },
+      { "label": "06.18", "value": 130 },
+      { "label": "06.25", "value": 90 },
+      { "label": "07.02", "value": 60 }
+    ],
+    "sectionBreakdown": [
+      { "label": "경제", "pct": 30, "color": "#378ADD" },
+      { "label": "정치", "pct": 26, "color": "#7F77DD" },
+      { "label": "사회", "pct": 18, "color": "#5DCAA5" },
+      { "label": "세계", "pct": 14, "color": "#D4537E" },
+      { "label": "기타", "pct": 12, "color": "#E0E0EE" }
+    ],
+    "hourlyBar": [20, 30, 45, 100, 55, 35, 25],
+    "peakLabel": "오전 6-11시에 가장 많이 조회"
+  },
+  "threeMonths": {
+    "totalViewed": 612,
+    "description": "최근 90일간 612건의 기사를 읽었습니다. 그 중 경제 섹션 기사가 가장 많습니다.",
+    "dailyTrend": [
+      { "label": "05.06", "value": 110 },
+      { "label": "05.20", "value": 180 },
+      { "label": "06.03", "value": 260 },
+      { "label": "06.17", "value": 210 },
+      { "label": "07.02", "value": 150 }
+    ],
+    "sectionBreakdown": [
+      { "label": "경제", "pct": 32, "color": "#378ADD" },
+      { "label": "정치", "pct": 24, "color": "#7F77DD" },
+      { "label": "사회", "pct": 19, "color": "#5DCAA5" },
+      { "label": "세계", "pct": 15, "color": "#D4537E" },
+      { "label": "기타", "pct": 10, "color": "#E0E0EE" }
+    ],
+    "hourlyBar": [55, 80, 120, 260, 150, 95, 70],
+    "peakLabel": "오전 6-11시에 가장 많이 조회"
+  }
+}
