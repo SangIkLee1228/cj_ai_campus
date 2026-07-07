@@ -12,17 +12,18 @@ class ThumbPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.surface1,
+        color: palette.surface1,
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Icon(
         Icons.image_outlined,
         size: size * 0.4,
-        color: AppColors.textMuted,
+        color: palette.textMuted,
       ),
     );
   }

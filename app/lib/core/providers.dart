@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/issue.dart';
@@ -112,3 +113,5 @@ final viewHistoryProvider =
     StateNotifierProvider<ViewHistoryNotifier, List<ViewHistoryEntry>>((ref) {
       return ViewHistoryNotifier();
     });
+
+final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);

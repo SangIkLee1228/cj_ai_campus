@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
 import '../../shared/bias_bar.dart';
+import '../../shared/surface_card.dart';
 import '../../shared/thumb_placeholder.dart';
 
 class IssueDetailScreen extends ConsumerStatefulWidget {
@@ -28,6 +29,7 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final issueAsync = ref.watch(issueByIdProvider(widget.issueId));
     final scraps = ref.watch(scrapNotifierProvider);
     final isScrapped = scraps.any((entry) => entry.issueId == widget.issueId);
@@ -38,12 +40,14 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
         actions: [
           IconButton(
             icon: Icon(isScrapped ? Icons.bookmark : Icons.bookmark_border),
+            tooltip: isScrapped ? '스크랩 해제' : '스크랩',
             onPressed: () => ref
                 .read(scrapNotifierProvider.notifier)
                 .toggle(widget.issueId),
           ),
           IconButton(
             icon: const Icon(Icons.ios_share),
+            tooltip: '공유',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('공유 기능은 준비 중입니다.')),
@@ -64,8 +68,8 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
             children: [
               Text(
                 issue.category,
-                style: const TextStyle(
-                  color: AppColors.accent,
+                style: TextStyle(
+                  color: palette.accent,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -73,30 +77,30 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
               const SizedBox(height: 6),
               Text(
                 issue.title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.bodyText,
+                  color: palette.bodyText,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 '${formatDate(issue.updatedAt)} · 언론사 ${issue.sources}곳 비교',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textMuted,
+                  color: palette.textMuted,
                 ),
               ),
               const SizedBox(height: 20),
               const _SectionHeader(icon: Icons.description_outlined, title: '객관적 팩트'),
               const SizedBox(height: 12),
-              _Surface(
+              SurfaceCard(
                 child: Text(
                   issue.objectiveFact,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     height: 1.75,
-                    color: AppColors.bodyText,
+                    color: palette.bodyText,
                   ),
                 ),
               ),
@@ -108,18 +112,18 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.surface1,
+                      color: palette.surface1,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text(
+                    child: Text(
                       '원문 발췌',
-                      style: TextStyle(fontSize: 10, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: 10, color: palette.textMuted),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              _Surface(
+              SurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -133,19 +137,19 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
                           children: [
                             Text(
                               '${labelForSide(issue.biasQuotes[i].lean)} · ${issue.biasQuotes[i].outlet}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
+                                color: palette.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               issue.biasQuotes[i].quote,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 height: 1.65,
-                                color: AppColors.bodyText,
+                                color: palette.bodyText,
                               ),
                             ),
                           ],
@@ -192,35 +196,17 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: AppColors.accent),
+        Icon(icon, size: 15, color: palette.accent),
         const SizedBox(width: 6),
         Text(
           title,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ],
-    );
-  }
-}
-
-class _Surface extends StatelessWidget {
-  final Widget child;
-
-  const _Surface({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-      decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: child,
     );
   }
 }
@@ -233,6 +219,7 @@ class _SideArticleGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -241,7 +228,7 @@ class _SideArticleGroup extends StatelessWidget {
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
-        _Surface(
+        SurfaceCard(
           child: Column(
             children: [
               for (var i = 0; i < articles.length; i++)
@@ -249,9 +236,9 @@ class _SideArticleGroup extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: i < articles.length - 1 ? 14 : 0),
                   margin: EdgeInsets.only(bottom: i < articles.length - 1 ? 14 : 0),
                   decoration: i < articles.length - 1
-                      ? const BoxDecoration(
+                      ? BoxDecoration(
                           border: Border(
-                            bottom: BorderSide(color: AppColors.border),
+                            bottom: BorderSide(color: palette.border),
                           ),
                         )
                       : null,
@@ -266,18 +253,18 @@ class _SideArticleGroup extends StatelessWidget {
                           children: [
                             Text(
                               articles[i].outlet,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: palette.textMuted,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               articles[i].headline,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 height: 1.45,
-                                color: AppColors.bodyText,
+                                color: palette.bodyText,
                               ),
                             ),
                           ],

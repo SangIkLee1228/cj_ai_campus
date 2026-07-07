@@ -7,67 +7,71 @@ import 'thumb_placeholder.dart';
 
 class IssueCard extends StatelessWidget {
   final Issue issue;
+  final int rank;
   final VoidCallback onTap;
-  final bool showViews;
+  final bool showBottomBorder;
 
   const IssueCard({
     super.key,
     required this.issue,
+    required this.rank,
     required this.onTap,
-    this.showViews = false,
+    this.showBottomBorder = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final meta = showViews
-        ? '${formatDate(issue.updatedAt)} · 언론사 ${issue.sources}곳 비교 · 조회 ${issue.views}'
-        : '${formatDate(issue.updatedAt)} · 언론사 ${issue.sources}곳 비교';
+    final palette = context.palette;
+    final meta = '${formatDate(issue.updatedAt)} · 언론사 ${issue.sources}곳';
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const ThumbPlaceholder(size: 64, radius: 10),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      issue.category,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.bodyText,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      issue.title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.bodyText,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      meta,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ],
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(
+          border: showBottomBorder
+              ? Border(bottom: BorderSide(color: palette.border))
+              : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 22,
+              child: Text(
+                '$rank',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: rank <= 3 ? palette.accent : palette.textMuted,
                 ),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    issue.title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: palette.bodyText,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    meta,
+                    style: TextStyle(fontSize: 11, color: palette.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            const ThumbPlaceholder(size: 58, radius: 8),
+          ],
         ),
       ),
     );

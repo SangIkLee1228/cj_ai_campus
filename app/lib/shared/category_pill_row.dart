@@ -2,8 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
-const kCategories = ['데일리이슈', '정치', '경제', '사회', '국제', 'IT', '스포츠'];
+const kHomeTabs = [
+  'MY',
+  '랭킹',
+  '정치',
+  '경제',
+  '사회',
+  '생활/문화',
+  'IT',
+  '스포츠',
+  '국제',
+];
 
+/// Horizontal scrolling underline-tab row used at the top of the home
+/// screen, matching the Figma prototype's category tabs.
 class CategoryPillRow extends StatelessWidget {
   final String active;
   final ValueChanged<String> onSelected;
@@ -12,30 +24,34 @@ class CategoryPillRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return SizedBox(
-      height: 36,
-      child: ListView.separated(
+      height: 44,
+      child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: kCategories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemCount: kHomeTabs.length,
         itemBuilder: (context, index) {
-          final category = kCategories[index];
-          final selected = category == active;
-          return GestureDetector(
-            onTap: () => onSelected(category),
+          final tab = kHomeTabs[index];
+          final selected = tab == active;
+          return InkWell(
+            onTap: () => onSelected(tab),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: selected ? AppColors.bgAccent : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
-              ),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 9),
               alignment: Alignment.center,
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: selected ? palette.accent : Colors.transparent,
+                    width: 2.5,
+                  ),
+                ),
+              ),
               child: Text(
-                category,
+                tab,
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.accent : AppColors.textMuted,
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                  color: selected ? palette.accent : palette.textMuted,
                 ),
               ),
             ),

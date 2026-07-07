@@ -5,6 +5,7 @@ import '../../features/issue_detail/issue_detail_screen.dart';
 import '../../features/mypage/mypage_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/scrap/scrap_screen.dart';
+import '../../features/timeline/timeline_detail_screen.dart';
 import '../../features/timeline/timeline_screen.dart';
 import '../../shared/bottom_nav_shell.dart';
 
@@ -44,6 +45,12 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/issue/:issueId',
       builder: (context, state) => IssueDetailScreen(
+        issueId: state.pathParameters['issueId']!,
+      ),
+    ),
+    GoRoute(
+      path: '/timeline/:issueId',
+      builder: (context, state) => TimelineDetailScreen(
         issueId: state.pathParameters['issueId']!,
       ),
     ),

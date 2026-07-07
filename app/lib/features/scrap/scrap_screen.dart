@@ -81,20 +81,24 @@ class _TabChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.bgAccent : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? AppColors.accent : AppColors.textMuted,
+    final palette = context.palette;
+    return Material(
+      color: selected ? palette.bgAccent : Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              color: selected ? palette.accent : palette.textMuted,
+            ),
           ),
         ),
       ),
@@ -109,6 +113,7 @@ class _ScrapList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.palette;
     final scraps = ref.watch(scrapNotifierProvider);
     final entries = [...scraps]
       ..sort((a, b) => b.savedAt.compareTo(a.savedAt));
@@ -117,31 +122,25 @@ class _ScrapList extends ConsumerWidget {
       return const Center(child: Text('저장한 이슈가 없습니다.'));
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: entries.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final entry = entries[index];
         final issue = issueById[entry.issueId];
         if (issue == null) return const SizedBox.shrink();
 
-        return Card(
-          child: ListTile(
-            onTap: () => context.push('/issue/${issue.id}'),
-            leading: const ThumbPlaceholder(size: 48, radius: 8),
-            title: Text(
-              issue.title,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(
-              '${issue.category} · ${formatDate(entry.savedAt)} 스크랩',
-            ),
-            trailing: IconButton(
-              icon: const Icon(Icons.bookmark, color: AppColors.accent),
-              onPressed: () =>
-                  ref.read(scrapNotifierProvider.notifier).toggle(issue.id),
-            ),
+        return _FlatRow(
+          onTap: () => context.push('/issue/${issue.id}'),
+          showBottomBorder: index < entries.length - 1,
+          category: issue.category,
+          title: issue.title,
+          meta: '${formatDate(entry.savedAt)} 스크랩',
+          trailing: IconButton(
+            icon: Icon(Icons.bookmark, color: palette.accent),
+            tooltip: '스크랩 해제',
+            onPressed: () =>
+                ref.read(scrapNotifierProvider.notifier).toggle(issue.id),
           ),
         );
       },
@@ -162,29 +161,95 @@ class _HistoryList extends ConsumerWidget {
       return const Center(child: Text('열람한 이슈가 없습니다.'));
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: history.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final entry = history[index];
         final issue = issueById[entry.issueId];
         if (issue == null) return const SizedBox.shrink();
 
-        return Card(
-          child: ListTile(
-            onTap: () => context.push('/issue/${issue.id}'),
-            leading: const ThumbPlaceholder(size: 48, radius: 8),
-            title: Text(
-              issue.title,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(
-              '${issue.category} · ${formatRelativeTime(entry.viewedAt)} 열람',
-            ),
-          ),
+        return _FlatRow(
+          onTap: () => context.push('/issue/${issue.id}'),
+          showBottomBorder: index < history.length - 1,
+          title: issue.title,
+          meta: '${formatRelativeTime(entry.viewedAt)} 조회',
         );
       },
+    );
+  }
+}
+
+class _FlatRow extends StatelessWidget {
+  final VoidCallback onTap;
+  final bool showBottomBorder;
+  final String? category;
+  final String title;
+  final String meta;
+  final Widget? trailing;
+
+  const _FlatRow({
+    required this.onTap,
+    required this.showBottomBorder,
+    this.category,
+    required this.title,
+    required this.meta,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 15),
+        decoration: BoxDecoration(
+          border: showBottomBorder
+              ? Border(bottom: BorderSide(color: palette.border))
+              : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ThumbPlaceholder(size: 58, radius: 11),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (category != null) ...[
+                    Text(
+                      category!,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: palette.accent,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      height: 1.4,
+                      color: palette.bodyText,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    meta,
+                    style: TextStyle(fontSize: 10.5, color: palette.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+      ),
     );
   }
 }

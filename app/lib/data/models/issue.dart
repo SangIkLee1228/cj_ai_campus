@@ -68,6 +68,33 @@ class SideArticle {
   }
 }
 
+/// One dated stage in an issue's story arc, shown in the timeline detail
+/// screen's "기사 흐름" vertical timeline.
+class TimelineEvent {
+  final DateTime date;
+  final String title;
+  final String desc;
+  final PoliticalDistribution bias;
+
+  const TimelineEvent({
+    required this.date,
+    required this.title,
+    required this.desc,
+    required this.bias,
+  });
+
+  factory TimelineEvent.fromJson(Map<String, dynamic> json) {
+    return TimelineEvent(
+      date: DateTime.parse(json['date'] as String),
+      title: json['title'] as String,
+      desc: json['desc'] as String,
+      bias: PoliticalDistribution.fromJson(
+        json['bias'] as Map<String, dynamic>,
+      ),
+    );
+  }
+}
+
 class Issue {
   final String id;
   final String category;
@@ -80,6 +107,8 @@ class Issue {
   final String objectiveFact;
   final List<BiasQuote> biasQuotes;
   final Map<PoliticalSide, List<SideArticle>> articlesBySide;
+  final List<TimelineEvent> timelineEvents;
+  final String? timelineSummary;
 
   const Issue({
     required this.id,
@@ -93,6 +122,8 @@ class Issue {
     required this.objectiveFact,
     required this.biasQuotes,
     required this.articlesBySide,
+    this.timelineEvents = const [],
+    this.timelineSummary,
   });
 
   factory Issue.fromJson(Map<String, dynamic> json) {
@@ -120,6 +151,11 @@ class Issue {
               .toList(),
         ),
       ),
+      timelineEvents: (json['timelineEvents'] as List<dynamic>?)
+              ?.map((e) => TimelineEvent.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      timelineSummary: json['timelineSummary'] as String?,
     );
   }
 }

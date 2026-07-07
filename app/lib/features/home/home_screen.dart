@@ -8,8 +8,6 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/category_pill_row.dart';
 import '../../shared/issue_card.dart';
 
-enum _SortMode { latest, mostViewed }
-
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -18,19 +16,20 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  String _activeCategory = '데일리이슈';
-  _SortMode _sortMode = _SortMode.latest;
+  String _activeTab = '랭킹';
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final issuesAsync = ref.watch(issuesProvider);
     final notifications = ref.watch(notificationsNotifierProvider);
     final hasUnread = notifications.any((n) => n.unread);
+    final isRanking = _activeTab == 'MY' || _activeTab == '랭킹';
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          '뷰스펙트럼',
+          '틀다',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
@@ -39,18 +38,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               IconButton(
                 icon: const Icon(Icons.notifications_none),
+                tooltip: '알림',
                 onPressed: () => context.push('/notifications'),
               ),
               if (hasUnread)
                 Positioned(
                   top: 10,
                   right: 10,
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.accent,
-                      shape: BoxShape.circle,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: palette.accent,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ),
@@ -60,72 +62,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: Column(
         children: [
+          CategoryPillRow(
+            active: _activeTab,
+            onSelected: (tab) => setState(() => _activeTab = tab),
+          ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: CategoryPillRow(
-              active: _activeCategory,
-              onSelected: (cat) => setState(() => _activeCategory = cat),
+            padding: const EdgeInsets.fromLTRB(16, 7, 16, 2),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                '${DateFormat('M월 d일 HH:mm').format(DateTime.now())} 기준',
+                style: TextStyle(fontSize: 11, color: palette.textMuted),
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                _SortChip(
-                  icon: Icons.access_time,
-                  label: '최신순',
-                  selected: _sortMode == _SortMode.latest,
-                  onTap: () => setState(() => _sortMode = _SortMode.latest),
-                ),
-                const SizedBox(width: 8),
-                _SortChip(
-                  icon: Icons.trending_up,
-                  label: '많이 본 순',
-                  selected: _sortMode == _SortMode.mostViewed,
-                  onTap: () =>
-                      setState(() => _sortMode = _SortMode.mostViewed),
-                ),
-                const Spacer(),
-                Text(
-                  '${DateFormat('M월 d일 HH:mm').format(DateTime.now())} 기준',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
           Expanded(
             child: issuesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, _) => Center(child: Text('불러오기 실패: $err')),
               data: (issues) {
-                final filtered = _activeCategory == '데일리이슈'
+                final filtered = isRanking
                     ? issues
-                    : issues
-                          .where((i) => i.category == _activeCategory)
-                          .toList();
+                    : issues.where((i) => i.category == _activeTab).toList();
                 final sorted = [...filtered];
-                if (_sortMode == _SortMode.latest) {
-                  sorted.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-                } else {
+                if (isRanking) {
                   sorted.sort((a, b) => b.views.compareTo(a.views));
+                } else {
+                  sorted.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
                 }
                 if (sorted.isEmpty) {
-                  return const Center(child: Text('표시할 이슈가 없습니다.'));
+                  return const Center(
+                    child: Text('해당 카테고리의 뉴스가 없습니다'),
+                  );
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: sorted.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final issue = sorted[index];
                     return IssueCard(
                       issue: issue,
-                      showViews: _sortMode == _SortMode.mostViewed,
+                      rank: index + 1,
+                      showBottomBorder: index < sorted.length - 1,
                       onTap: () => context.push('/issue/${issue.id}'),
                     );
                   },
@@ -134,53 +112,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SortChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SortChip({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.bgAccent : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: selected ? AppColors.accent : AppColors.textMuted,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                color: selected ? AppColors.accent : AppColors.textMuted,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

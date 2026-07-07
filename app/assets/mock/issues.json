@@ -18,7 +18,14 @@
       "progressive": [ { "outlet": "한겨레", "headline": "감찰 공백에 따른 견제 기능 약화 우려" } ],
       "moderate": [ { "outlet": "한국경제", "headline": "임명 요건과 공식 기간, 검토 절차 정리" } ],
       "conservative": [ { "outlet": "조선일보", "headline": "절차 지연 아닌 정치 공세, 정부 입장 옹호" } ]
-    }
+    },
+    "timelineEvents": [
+      { "date": "2026-03-12T09:00:00+09:00", "title": "전임 감찰관 임기 만료", "desc": "전임 특별감찰관 임기가 만료되며 공석이 시작됐다.", "bias": { "progressive": 30, "moderate": 45, "conservative": 25 } },
+      { "date": "2026-04-28T10:30:00+09:00", "title": "여야 추천 후보 이견", "desc": "여당과 야당이 서로 다른 후보를 추천하며 협의가 진전되지 못했다.", "bias": { "progressive": 35, "moderate": 30, "conservative": 35 } },
+      { "date": "2026-06-09T14:00:00+09:00", "title": "야당, 임명 촉구 결의안 추진", "desc": "야당이 국회 차원의 임명 촉구 결의안을 발의하겠다고 밝혔다.", "bias": { "progressive": 45, "moderate": 22, "conservative": 33 } },
+      { "date": "2026-07-03T14:49:00+09:00", "title": "대통령실, 절차대로 진행 중이라 반박", "desc": "대통령실이 적법한 절차에 따라 임명을 진행 중이라고 밝히며 논란이 재점화됐다.", "bias": { "progressive": 35, "moderate": 25, "conservative": 40 } }
+    ],
+    "timelineSummary": "특별감찰관 후보 추천을 둘러싼 여야 갈등에서 시작해, 공석 기간이 길어지며 정치적 쟁점으로 확대된 사건입니다. 대통령실은 절차상 문제가 없다는 입장이며, 야당은 임명 지연을 견제 기능 약화로 규정하고 있습니다."
   },
   {
     "id": "2",
@@ -39,7 +46,13 @@
       "progressive": [ { "outlet": "한겨레", "headline": "가계부채 부담 여전... 인하 시점 놓쳤다 비판" } ],
       "moderate": [ { "outlet": "한국경제", "headline": "한은, 기준금리 동결... 인하 시점은 하반기로" } ],
       "conservative": [ { "outlet": "조선일보", "headline": "물가 안정 우선한 신중한 통화정책 긍정적" } ]
-    }
+    },
+    "timelineEvents": [
+      { "date": "2026-05-15T10:00:00+09:00", "title": "물가 상승률 3개월 연속 둔화", "desc": "소비자 물가 상승률이 석 달째 둔화 추세를 보이며 인하 기대가 커졌다.", "bias": { "progressive": 30, "moderate": 40, "conservative": 30 } },
+      { "date": "2026-06-12T11:00:00+09:00", "title": "가계부채 경고음", "desc": "가계부채 증가세가 이어지며 한국은행 내부에서 신중론이 제기됐다.", "bias": { "progressive": 28, "moderate": 42, "conservative": 30 } },
+      { "date": "2026-07-03T14:10:00+09:00", "title": "기준금리 동결 결정", "desc": "한국은행이 기준금리를 현 수준에서 동결한다고 발표했다.", "bias": { "progressive": 25, "moderate": 45, "conservative": 30 } }
+    ],
+    "timelineSummary": "물가 상승률 둔화로 인하 기대가 커졌지만, 가계부채 부담을 우려한 한국은행이 기준금리를 동결하며 통화정책 방향을 둘러싼 논쟁으로 이어진 사건입니다."
   },
   {
     "id": "3",
@@ -60,7 +73,12 @@
       "progressive": [ { "outlet": "한겨레", "headline": "여당發 강행 처리 시도가 협상 판 깼다" } ],
       "moderate": [ { "outlet": "한국경제", "headline": "원 구성 협상, 상임위원장 배분이 관건" } ],
       "conservative": [ { "outlet": "조선일보", "headline": "야당 무리한 요구가 협상 파행 자초" } ]
-    }
+    },
+    "timelineEvents": [
+      { "date": "2026-06-13T09:30:00+09:00", "title": "원 구성 협상 개시", "desc": "여야가 상임위원장 배분을 논의하기 위한 원 구성 협상에 들어갔다.", "bias": { "progressive": 35, "moderate": 25, "conservative": 40 } },
+      { "date": "2026-07-03T13:52:00+09:00", "title": "협상 결렬, 네 탓 공방", "desc": "상임위원장 배분 이견으로 협상이 결렬되며 여야가 서로에게 책임을 돌리고 있다.", "bias": { "progressive": 38, "moderate": 20, "conservative": 42 } }
+    ],
+    "timelineSummary": "상임위원장 배분을 둘러싼 이견으로 원 구성 협상이 3주째 표류하며, 여야가 협상 결렬의 책임을 서로에게 돌리는 장외 공방으로 번진 사건입니다."
   },
   {
     "id": "4",
