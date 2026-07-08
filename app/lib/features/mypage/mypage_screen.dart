@@ -1,10 +1,10 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
-import '../../data/models/user_stats.dart';
+import '../../data/models/issue.dart';
+import '../../data/models/view_history_entry.dart';
 import '../../shared/surface_card.dart';
 
 enum _Period { oneMonth, threeMonths }
@@ -23,7 +23,15 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final statsAsync = ref.watch(userStatsProvider);
+    final history = ref.watch(viewHistoryProvider);
+    final issues = ref.watch(issuesProvider).value ?? const <Issue>[];
     final themeMode = ref.watch(themeModeProvider);
+
+    final report = _Report.build(
+      history: history,
+      issues: issues,
+      days: _period == _Period.oneMonth ? 30 : 90,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -34,9 +42,6 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (stats) {
-          final period = _period == _Period.oneMonth
-              ? stats.oneMonth
-              : stats.threeMonths;
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -98,132 +103,39 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              SurfaceCard(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${period.totalViewed}건',
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      period.description,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.textSecondary,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      height: 90,
-                      child: _DailyTrendChart(points: period.dailyTrend),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: SurfaceCard(
-                      padding: const EdgeInsets.all(13),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            '섹션별 통계',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            height: 58,
-                            width: 58,
-                            child: PieChart(
-                              PieChartData(
-                                sectionsSpace: 1,
-                                centerSpaceRadius: 0,
-                                sections: [
-                                  for (final section
-                                      in period.sectionBreakdown)
-                                    PieChartSectionData(
-                                      value: section.pct.toDouble(),
-                                      color: section.color,
-                                      showTitle: false,
-                                      radius: 29,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          for (final section in period.sectionBreakdown)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 3),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: section.color,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    '${section.label} ${section.pct}%',
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+              _ReportHeaderCard(nickname: stats.nickname, report: report),
+              const SizedBox(height: 12),
+              if (report.total == 0)
+                SurfaceCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 28,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SurfaceCard(
-                      padding: const EdgeInsets.all(13),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            '시간대별 통계',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            height: 58,
-                            child: _HourlyBarChart(bars: period.hourlyBar),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            period.peakLabel,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ],
+                  child: Column(
+                    children: [
+                      Icon(Icons.article_outlined,
+                          size: 30, color: palette.textMuted),
+                      const SizedBox(height: 10),
+                      const Text(
+                        '아직 열람한 뉴스가 없어요',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '홈에서 기사를 읽으면 리포트가 채워져요.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: palette.textMuted,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                )
+              else
+                _ReportDetailCard(report: report),
               const SizedBox(height: 20),
               const Text(
                 '설정',
@@ -272,6 +184,288 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
   }
 }
 
+/// 조회 히스토리(viewHistoryProvider)를 기간으로 잘라 집계한 리포트 데이터.
+class _Report {
+  final int total;
+  final DateTime since;
+  final Map<PoliticalSide, int> leanCounts;
+  final List<MapEntry<String, int>> categoryCounts; // 열람 수 내림차순
+
+  const _Report({
+    required this.total,
+    required this.since,
+    required this.leanCounts,
+    required this.categoryCounts,
+  });
+
+  String get topCategoryLabel {
+    if (categoryCounts.isEmpty) return '-';
+    final top = categoryCounts.first.key;
+    final others = categoryCounts.length - 1;
+    return others > 0 ? '$top 외 $others개' : top;
+  }
+
+  static _Report build({
+    required List<ViewHistoryEntry> history,
+    required List<Issue> issues,
+    required int days,
+  }) {
+    final since = DateTime.now().subtract(Duration(days: days));
+    final byId = {for (final issue in issues) issue.id: issue};
+    final leanCounts = <PoliticalSide, int>{};
+    final catCounts = <String, int>{};
+    var total = 0;
+
+    for (final entry in history) {
+      if (entry.viewedAt.isBefore(since)) continue;
+      final issue = byId[entry.issueId];
+      if (issue == null) continue;
+      total++;
+      final side = _dominantSide(issue.politicalDistribution);
+      leanCounts[side] = (leanCounts[side] ?? 0) + 1;
+      catCounts[issue.category] = (catCounts[issue.category] ?? 0) + 1;
+    }
+
+    final sortedCats = catCounts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return _Report(
+      total: total,
+      since: since,
+      leanCounts: leanCounts,
+      categoryCounts: sortedCats,
+    );
+  }
+
+  static PoliticalSide _dominantSide(PoliticalDistribution d) {
+    if (d.progressive > d.moderate && d.progressive > d.conservative) {
+      return PoliticalSide.progressive;
+    }
+    if (d.conservative > d.moderate && d.conservative > d.progressive) {
+      return PoliticalSide.conservative;
+    }
+    return PoliticalSide.moderate;
+  }
+}
+
+/// 토스 안심리포트 스타일 헤더 카드: 제목 + 설명 + 라벨/값 행.
+class _ReportHeaderCard extends StatelessWidget {
+  final String nickname;
+  final _Report report;
+
+  const _ReportHeaderCard({required this.nickname, required this.report});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return SurfaceCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '내가 본 뉴스\n열람 내역',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$nickname님이 열람한 뉴스를 바탕으로 집계한 리포트예요. '
+            '어떤 시각의 뉴스를 얼마나 봤는지 확인해 보세요.',
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.55,
+              color: palette.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 18),
+          _InfoRow(
+            label: '기간',
+            value:
+                '${report.since.month}월 ${report.since.day}일 ~ 오늘',
+          ),
+          const SizedBox(height: 12),
+          _InfoRow(label: '총 열람', value: '${report.total}건'),
+          const SizedBox(height: 12),
+          _InfoRow(label: '많이 본 카테고리', value: report.topCategoryLabel),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _InfoRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Row(
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 12.5, color: palette.textMuted),
+        ),
+        const Spacer(),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
+
+/// 토스 안심리포트 스타일 상세 카드: 누적 세그먼트 바 + 범례 행(라벨·건수).
+class _ReportDetailCard extends StatelessWidget {
+  final _Report report;
+
+  const _ReportDetailCard({required this.report});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    final leanItems = [
+      for (final side in const [
+        PoliticalSide.progressive,
+        PoliticalSide.moderate,
+        PoliticalSide.conservative,
+      ])
+        if ((report.leanCounts[side] ?? 0) > 0)
+          _LegendItem(
+            label: labelForSide(side),
+            count: report.leanCounts[side]!,
+            color: colorForSide(palette, side),
+          ),
+    ];
+
+    final catColors = [
+      palette.sectionEconomy,
+      palette.sectionPolitics,
+      palette.sectionSociety,
+      palette.sectionWorld,
+      palette.sectionOther,
+    ];
+    final catItems = [
+      for (var i = 0; i < report.categoryCounts.length; i++)
+        _LegendItem(
+          label: report.categoryCounts[i].key,
+          count: report.categoryCounts[i].value,
+          color: catColors[i % catColors.length],
+        ),
+    ];
+
+    return SurfaceCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '상세 내역',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 14),
+          _SegmentedBar(items: leanItems),
+          const SizedBox(height: 6),
+          for (final item in leanItems) _LegendRow(item: item),
+          const SizedBox(height: 10),
+          Divider(height: 1, color: palette.border),
+          const SizedBox(height: 14),
+          Text(
+            '카테고리별',
+            style: TextStyle(fontSize: 12, color: palette.textMuted),
+          ),
+          const SizedBox(height: 10),
+          _SegmentedBar(items: catItems),
+          const SizedBox(height: 6),
+          for (final item in catItems) _LegendRow(item: item),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegendItem {
+  final String label;
+  final int count;
+  final Color color;
+
+  const _LegendItem({
+    required this.label,
+    required this.count,
+    required this.color,
+  });
+}
+
+class _SegmentedBar extends StatelessWidget {
+  final List<_LegendItem> items;
+
+  const _SegmentedBar({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: 8,
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const SizedBox(width: 2),
+              Expanded(
+                flex: items[i].count,
+                child: Container(color: items[i].color),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LegendRow extends StatelessWidget {
+  final _LegendItem item;
+
+  const _LegendRow({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: item.color,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            item.label,
+            style: TextStyle(fontSize: 13, color: palette.bodyText),
+          ),
+          const Spacer(),
+          Text(
+            '${item.count}',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PeriodPill extends StatelessWidget {
   final String label;
   final bool selected;
@@ -306,103 +500,6 @@ class _PeriodPill extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _DailyTrendChart extends StatelessWidget {
-  final List<DailyPoint> points;
-
-  const _DailyTrendChart({required this.points});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return LineChart(
-      LineChartData(
-        gridData: const FlGridData(show: false),
-        borderData: FlBorderData(show: false),
-        titlesData: FlTitlesData(
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 20,
-              interval: 1,
-              getTitlesWidget: (value, meta) {
-                final index = value.round();
-                if (index < 0 ||
-                    index >= points.length ||
-                    index != value) {
-                  return const SizedBox.shrink();
-                }
-                return Text(
-                  points[index].label,
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: palette.textMuted,
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        minX: 0,
-        maxX: (points.length - 1).toDouble(),
-        lineBarsData: [
-          LineChartBarData(
-            spots: [
-              for (var i = 0; i < points.length; i++)
-                FlSpot(i.toDouble(), points[i].value.toDouble()),
-            ],
-            isCurved: true,
-            color: palette.accent,
-            barWidth: 2.5,
-            dotData: const FlDotData(show: true),
-            belowBarData: BarAreaData(
-              show: true,
-              color: palette.accent.withValues(alpha: 0.1),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HourlyBarChart extends StatelessWidget {
-  final List<int> bars;
-
-  const _HourlyBarChart({required this.bars});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final maxValue = bars.reduce((a, b) => a > b ? a : b);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (final value in bars)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: FractionallySizedBox(
-                heightFactor: value / maxValue,
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: value == maxValue
-                        ? palette.accent
-                        : palette.borderStrong,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

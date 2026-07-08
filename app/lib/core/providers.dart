@@ -6,10 +6,17 @@ import '../data/models/notification_item.dart';
 import '../data/models/scrap_entry.dart';
 import '../data/models/user_stats.dart';
 import '../data/models/view_history_entry.dart';
+import '../data/repositories/api_news_repository.dart';
 import '../data/repositories/mock_news_repository.dart';
 import '../data/repositories/news_repository.dart';
 
+/// 백엔드 API 주소. 비어 있으면 번들된 mock 데이터를 사용한다.
+/// 실제 데이터로 실행: flutter run --dart-define=VS_API_URL=http://localhost:8000
+/// (Android 에뮬레이터에서는 http://10.0.2.2:8000)
+const _apiUrl = String.fromEnvironment('VS_API_URL');
+
 final newsRepositoryProvider = Provider<NewsRepository>((ref) {
+  if (_apiUrl.isNotEmpty) return ApiNewsRepository(_apiUrl);
   return MockNewsRepository();
 });
 

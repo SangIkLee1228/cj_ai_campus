@@ -1,0 +1,2 @@
+# 세션별 로컬 권한 설정은 커밋하지 않는다
+.claude/settings.local.json

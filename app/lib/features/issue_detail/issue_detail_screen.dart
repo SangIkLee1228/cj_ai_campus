@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
@@ -38,6 +39,11 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
       appBar: AppBar(
         title: const SizedBox.shrink(),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.view_timeline_outlined),
+            tooltip: '타임라인 보기',
+            onPressed: () => context.push('/timeline/${widget.issueId}'),
+          ),
           IconButton(
             icon: Icon(isScrapped ? Icons.bookmark : Icons.bookmark_border),
             tooltip: isScrapped ? '스크랩 해제' : '스크랩',

@@ -14,6 +14,7 @@ class TimelineScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final issuesAsync = ref.watch(issuesProvider);
+    final history = ref.watch(viewHistoryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -24,26 +25,46 @@ class TimelineScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (issues) {
-          final sorted = issues.where((i) => i.stages > 1).toList()
-            ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-          if (sorted.isEmpty) {
-            return const Center(child: Text('잠금 해제한 사건이 없습니다.'));
+          final byId = {for (final issue in issues) issue.id: issue};
+          // 조회 히스토리는 최신순으로 쌓이며 issueId당 1건으로 유지된다.
+          final viewed = [
+            for (final entry in history)
+              if (byId.containsKey(entry.issueId))
+                (entry: entry, issue: byId[entry.issueId]!),
+          ];
+          if (viewed.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.history, size: 36, color: palette.textMuted),
+                  const SizedBox(height: 10),
+                  const Text('아직 조회한 뉴스가 없어요.'),
+                  const SizedBox(height: 4),
+                  Text(
+                    '홈에서 기사를 읽으면 타임라인이 여기에 쌓여요.',
+                    style: TextStyle(fontSize: 12, color: palette.textMuted),
+                  ),
+                ],
+              ),
+            );
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
             children: [
               Text(
-                '내가 잠금 해제한 사건들',
+                '내가 조회한 뉴스',
                 style: TextStyle(fontSize: 12.5, color: palette.textMuted),
               ),
               const SizedBox(height: 4),
-              for (var i = 0; i < sorted.length; i++)
+              for (var i = 0; i < viewed.length; i++)
                 _TimelineRow(
-                  onTap: () => context.push('/timeline/${sorted[i].id}'),
-                  title: sorted[i].title,
+                  onTap: () =>
+                      context.push('/timeline/${viewed[i].issue.id}'),
+                  title: viewed[i].issue.title,
                   subtitle:
-                      '타임라인 ${sorted[i].stages}단계 · 최근 업데이트 ${formatMonthDay(sorted[i].updatedAt)}',
-                  showBottomBorder: i < sorted.length - 1,
+                      '타임라인 ${viewed[i].issue.stages}단계 · ${formatMonthDay(viewed[i].entry.viewedAt)} 열람',
+                  showBottomBorder: i < viewed.length - 1,
                 ),
             ],
           );

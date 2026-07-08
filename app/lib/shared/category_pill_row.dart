@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 
 const kHomeTabs = [
-  'MY',
-  '랭킹',
+  '데일리 이슈',
   '정치',
   '경제',
   '사회',
