@@ -6,6 +6,21 @@
       "runtimeExecutable": "cmd",
       "runtimeArgs": ["/c", "cd app && flutter run -d web-server --web-port 5173"],
       "port": 5173
+    },
+    {
+      "name": "viewspectrum-web-live",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd app && flutter run -d web-server --web-port 5173 --dart-define=VS_API_URL=http://localhost:8000 --dart-define=VS_IMAGE_PROXY=http://localhost:8000/img?u="
+      ],
+      "port": 5173
+    },
+    {
+      "name": "viewspectrum-api",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd backend && .venv\\Scripts\\uvicorn.exe api.main:app --port 8000"],
+      "port": 8000
     }
   ]
 }

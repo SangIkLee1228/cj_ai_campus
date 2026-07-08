@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/models/issue.dart';
 import '../../shared/category_pill_row.dart';
 import '../../shared/issue_card.dart';
 
@@ -15,8 +16,17 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
+/// 데일리 이슈 탭에서 노출할 최대 순위.
+const _kMaxRank = 99;
+
+enum _SortMode { latest, mostViewed }
+
+String _sortLabel(_SortMode mode) =>
+    mode == _SortMode.latest ? '최신순' : '많이 조회한 순';
+
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _activeTab = '데일리 이슈';
+  _SortMode _sortMode = _SortMode.latest;
 
   @override
   Widget build(BuildContext context) {
@@ -79,12 +89,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 7, 16, 2),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '${DateFormat('M월 d일 HH:mm').format(DateTime.now())} 기준',
-                  style: TextStyle(fontSize: 11, color: palette.textMuted),
-                ),
+              child: Row(
+                children: [
+                  // 카테고리 탭에서만 정렬 드롭다운을 왼쪽에 노출
+                  if (!isDaily)
+                    _SortDropdown(
+                      value: _sortMode,
+                      onChanged: (mode) => setState(() => _sortMode = mode),
+                    ),
+                  const Spacer(),
+                  Text(
+                    '${DateFormat('M월 d일 HH:mm').format(DateTime.now())} 기준',
+                    style: TextStyle(fontSize: 11, color: palette.textMuted),
+                  ),
+                ],
               ),
             ),
           ),
@@ -98,20 +116,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Center(child: Text('불러오기 실패: $err')),
             ),
             data: (issues) {
-              final filtered = isDaily
-                  ? issues
-                  : issues.where((i) => i.category == _activeTab).toList();
-              final sorted = [...filtered];
+              final List<Issue> sorted;
               if (isDaily) {
-                // 많은 언론사가 다룬 이슈일수록 위로 (동률이면 최신순)
-                sorted.sort((a, b) {
-                  final bySources = b.sources.compareTo(a.sources);
-                  return bySources != 0
-                      ? bySources
-                      : b.updatedAt.compareTo(a.updatedAt);
-                });
+                // 데일리 이슈: 많은 언론사가 다룬 이슈일수록 위로(동률이면 최신순),
+                // 상위 99위까지만 노출
+                sorted = [...issues]
+                  ..sort((a, b) {
+                    final bySources = b.sources.compareTo(a.sources);
+                    return bySources != 0
+                        ? bySources
+                        : b.updatedAt.compareTo(a.updatedAt);
+                  });
+                if (sorted.length > _kMaxRank) {
+                  sorted.removeRange(_kMaxRank, sorted.length);
+                }
               } else {
-                sorted.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+                sorted = issues
+                    .where((i) => i.category == _activeTab)
+                    .toList();
+                if (_sortMode == _SortMode.latest) {
+                  sorted.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+                } else {
+                  // 많이 조회한 순 (동률이면 최신순)
+                  sorted.sort((a, b) {
+                    final byViews = b.views.compareTo(a.views);
+                    return byViews != 0
+                        ? byViews
+                        : b.updatedAt.compareTo(a.updatedAt);
+                  });
+                }
               }
               if (sorted.isEmpty) {
                 return const SliverFillRemaining(
@@ -127,7 +160,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     final issue = sorted[index];
                     return IssueCard(
                       issue: issue,
-                      rank: index + 1,
+                      // 데일리 이슈 탭에서만 랭킹 번호 표시
+                      rank: isDaily ? index + 1 : null,
                       showBottomBorder: index < sorted.length - 1,
                       onTap: () => context.push('/issue/${issue.id}'),
                     );
@@ -136,6 +170,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               );
             },
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 카테고리 탭의 정렬 방식(최신순 / 많이 조회한 순)을 고르는 드롭다운.
+class _SortDropdown extends StatelessWidget {
+  final _SortMode value;
+  final ValueChanged<_SortMode> onChanged;
+
+  const _SortDropdown({required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return PopupMenuButton<_SortMode>(
+      initialValue: value,
+      onSelected: onChanged,
+      padding: EdgeInsets.zero,
+      position: PopupMenuPosition.under,
+      tooltip: '정렬 방식',
+      itemBuilder: (context) => [
+        for (final mode in _SortMode.values)
+          PopupMenuItem(value: mode, child: Text(_sortLabel(mode))),
+      ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _sortLabel(value),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: palette.textSecondary,
+            ),
+          ),
+          Icon(Icons.arrow_drop_down, size: 18, color: palette.textSecondary),
         ],
       ),
     );

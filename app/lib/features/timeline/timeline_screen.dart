@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
-import '../../shared/thumb_placeholder.dart';
+import '../../shared/news_thumb.dart';
 
 class TimelineScreen extends ConsumerWidget {
   const TimelineScreen({super.key});
@@ -62,6 +62,7 @@ class TimelineScreen extends ConsumerWidget {
                   onTap: () =>
                       context.push('/timeline/${viewed[i].issue.id}'),
                   title: viewed[i].issue.title,
+                  imageUrl: viewed[i].issue.imageUrl,
                   subtitle:
                       '타임라인 ${viewed[i].issue.stages}단계 · ${formatMonthDay(viewed[i].entry.viewedAt)} 열람',
                   showBottomBorder: i < viewed.length - 1,
@@ -77,12 +78,14 @@ class TimelineScreen extends ConsumerWidget {
 class _TimelineRow extends StatelessWidget {
   final VoidCallback onTap;
   final String title;
+  final String? imageUrl;
   final String subtitle;
   final bool showBottomBorder;
 
   const _TimelineRow({
     required this.onTap,
     required this.title,
+    this.imageUrl,
     required this.subtitle,
     required this.showBottomBorder,
   });
@@ -102,7 +105,7 @@ class _TimelineRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const ThumbPlaceholder(size: 54, radius: 11),
+            NewsThumb(imageUrl: imageUrl, size: 54, radius: 11),
             const SizedBox(width: 13),
             Expanded(
               child: Column(

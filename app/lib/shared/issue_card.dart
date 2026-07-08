@@ -3,18 +3,20 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/time_format.dart';
 import '../data/models/issue.dart';
-import 'thumb_placeholder.dart';
+import 'news_thumb.dart';
 
 class IssueCard extends StatelessWidget {
   final Issue issue;
-  final int rank;
+
+  /// 랭킹 번호. null이면 번호 없이(카테고리 탭 등) 표시한다.
+  final int? rank;
   final VoidCallback onTap;
   final bool showBottomBorder;
 
   const IssueCard({
     super.key,
     required this.issue,
-    required this.rank,
+    this.rank,
     required this.onTap,
     this.showBottomBorder = true,
   });
@@ -36,18 +38,20 @@ class IssueCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 22,
-              child: Text(
-                '$rank',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: rank <= 3 ? palette.accent : palette.textMuted,
+            if (rank != null) ...[
+              SizedBox(
+                width: 26,
+                child: Text(
+                  '$rank',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: rank! <= 3 ? palette.accent : palette.textMuted,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +74,7 @@ class IssueCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            const ThumbPlaceholder(size: 58, radius: 8),
+            NewsThumb(imageUrl: issue.imageUrl, size: 58, radius: 8),
           ],
         ),
       ),

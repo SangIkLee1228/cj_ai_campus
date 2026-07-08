@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../data/models/issue.dart';
-
 /// Theme-aware color tokens (derived from the Figma Make prototype's light
 /// palette). Access via `context.palette` rather than static constants so
 /// values swap correctly between light and dark mode.
@@ -15,11 +13,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color border;
   final Color borderStrong;
   final Color bodyText;
-
-  // BiasBar segments, left to right: progressive - moderate - conservative.
-  final Color progressive;
-  final Color moderate;
-  final Color conservative;
 
   // MyPage section breakdown pie chart.
   final Color sectionEconomy;
@@ -38,9 +31,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.border,
     required this.borderStrong,
     required this.bodyText,
-    required this.progressive,
-    required this.moderate,
-    required this.conservative,
     required this.sectionEconomy,
     required this.sectionPolitics,
     required this.sectionSociety,
@@ -58,9 +48,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     border: Color(0x14000000),
     borderStrong: Color(0xFFCCCCDD),
     bodyText: Color(0xFF111111),
-    progressive: Color(0xFFB5D4F4),
-    moderate: Color(0xFFE8E8F0),
-    conservative: Color(0xFFF7C1C1),
     sectionEconomy: Color(0xFF2B4BAA),
     sectionPolitics: Color(0xFF3D5A9E),
     sectionSociety: Color(0xFF5B8FD6),
@@ -78,9 +65,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     border: Color(0x1FFFFFFF),
     borderStrong: Color(0xFF3A3C46),
     bodyText: Color(0xFFF2F2F5),
-    progressive: Color(0xFF3E5872),
-    moderate: Color(0xFF44454C),
-    conservative: Color(0xFF6E4444),
     sectionEconomy: Color(0xFF7B93D6),
     sectionPolitics: Color(0xFF6F84C2),
     sectionSociety: Color(0xFF8FA8DE),
@@ -99,9 +83,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? border,
     Color? borderStrong,
     Color? bodyText,
-    Color? progressive,
-    Color? moderate,
-    Color? conservative,
     Color? sectionEconomy,
     Color? sectionPolitics,
     Color? sectionSociety,
@@ -118,9 +99,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
       border: border ?? this.border,
       borderStrong: borderStrong ?? this.borderStrong,
       bodyText: bodyText ?? this.bodyText,
-      progressive: progressive ?? this.progressive,
-      moderate: moderate ?? this.moderate,
-      conservative: conservative ?? this.conservative,
       sectionEconomy: sectionEconomy ?? this.sectionEconomy,
       sectionPolitics: sectionPolitics ?? this.sectionPolitics,
       sectionSociety: sectionSociety ?? this.sectionSociety,
@@ -143,9 +121,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
       border: l(border, other.border),
       borderStrong: l(borderStrong, other.borderStrong),
       bodyText: l(bodyText, other.bodyText),
-      progressive: l(progressive, other.progressive),
-      moderate: l(moderate, other.moderate),
-      conservative: l(conservative, other.conservative),
       sectionEconomy: l(sectionEconomy, other.sectionEconomy),
       sectionPolitics: l(sectionPolitics, other.sectionPolitics),
       sectionSociety: l(sectionSociety, other.sectionSociety),
@@ -157,28 +132,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
 extension AppPaletteX on BuildContext {
   AppPalette get palette => Theme.of(this).extension<AppPalette>()!;
-}
-
-Color colorForSide(AppPalette palette, PoliticalSide side) {
-  switch (side) {
-    case PoliticalSide.conservative:
-      return palette.conservative;
-    case PoliticalSide.moderate:
-      return palette.moderate;
-    case PoliticalSide.progressive:
-      return palette.progressive;
-  }
-}
-
-String labelForSide(PoliticalSide side) {
-  switch (side) {
-    case PoliticalSide.conservative:
-      return '보수';
-    case PoliticalSide.moderate:
-      return '중도';
-    case PoliticalSide.progressive:
-      return '진보';
-  }
 }
 
 ThemeData _buildTheme(Brightness brightness, AppPalette palette) {

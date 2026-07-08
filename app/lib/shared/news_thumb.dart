@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+
+import 'thumb_placeholder.dart';
+
+/// Flutter 웹(CanvasKit)은 CORS 헤더 없는 언론사 CDN 이미지를 디코딩하지
+/// 못하므로, 웹에서 실행할 때는 백엔드 프록시를 지정한다:
+///   flutter run --dart-define=VS_IMAGE_PROXY=http://localhost:8000/img?u=
+/// 모바일 빌드는 비워 두면 원본 URL을 직접 로드한다.
+const _imageProxy = String.fromEnvironment('VS_IMAGE_PROXY');
+
+/// 기사 대표 이미지 썸네일. URL이 없거나 로드에 실패하면
+/// 기존 회색 플레이스홀더로 폴백한다.
+class NewsThumb extends StatelessWidget {
+  final String? imageUrl;
+  final double size;
+  final double radius;
+
+  const NewsThumb({
+    super.key,
+    required this.imageUrl,
+    this.size = 64,
+    this.radius = 10,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var url = imageUrl;
+    if (url == null || url.isEmpty) {
+      return ThumbPlaceholder(size: size, radius: radius);
+    }
+    if (_imageProxy.isNotEmpty) {
+      url = '$_imageProxy${Uri.encodeComponent(url)}';
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) =>
+            ThumbPlaceholder(size: size, radius: radius),
+        loadingBuilder: (context, child, progress) => progress == null
+            ? child
+            : ThumbPlaceholder(size: size, radius: radius),
+      ),
+    );
+  }
+}

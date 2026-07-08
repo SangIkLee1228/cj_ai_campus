@@ -188,13 +188,11 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
 class _Report {
   final int total;
   final DateTime since;
-  final Map<PoliticalSide, int> leanCounts;
   final List<MapEntry<String, int>> categoryCounts; // 열람 수 내림차순
 
   const _Report({
     required this.total,
     required this.since,
-    required this.leanCounts,
     required this.categoryCounts,
   });
 
@@ -212,7 +210,6 @@ class _Report {
   }) {
     final since = DateTime.now().subtract(Duration(days: days));
     final byId = {for (final issue in issues) issue.id: issue};
-    final leanCounts = <PoliticalSide, int>{};
     final catCounts = <String, int>{};
     var total = 0;
 
@@ -221,8 +218,6 @@ class _Report {
       final issue = byId[entry.issueId];
       if (issue == null) continue;
       total++;
-      final side = _dominantSide(issue.politicalDistribution);
-      leanCounts[side] = (leanCounts[side] ?? 0) + 1;
       catCounts[issue.category] = (catCounts[issue.category] ?? 0) + 1;
     }
 
@@ -231,19 +226,8 @@ class _Report {
     return _Report(
       total: total,
       since: since,
-      leanCounts: leanCounts,
       categoryCounts: sortedCats,
     );
-  }
-
-  static PoliticalSide _dominantSide(PoliticalDistribution d) {
-    if (d.progressive > d.moderate && d.progressive > d.conservative) {
-      return PoliticalSide.progressive;
-    }
-    if (d.conservative > d.moderate && d.conservative > d.progressive) {
-      return PoliticalSide.conservative;
-    }
-    return PoliticalSide.moderate;
   }
 }
 
@@ -273,7 +257,7 @@ class _ReportHeaderCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '$nickname님이 열람한 뉴스를 바탕으로 집계한 리포트예요. '
-            '어떤 시각의 뉴스를 얼마나 봤는지 확인해 보세요.',
+            '어떤 분야의 뉴스를 얼마나 봤는지 확인해 보세요.',
             style: TextStyle(
               fontSize: 12.5,
               height: 1.55,
@@ -331,20 +315,6 @@ class _ReportDetailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
 
-    final leanItems = [
-      for (final side in const [
-        PoliticalSide.progressive,
-        PoliticalSide.moderate,
-        PoliticalSide.conservative,
-      ])
-        if ((report.leanCounts[side] ?? 0) > 0)
-          _LegendItem(
-            label: labelForSide(side),
-            count: report.leanCounts[side]!,
-            color: colorForSide(palette, side),
-          ),
-    ];
-
     final catColors = [
       palette.sectionEconomy,
       palette.sectionPolitics,
@@ -367,21 +337,10 @@ class _ReportDetailCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '상세 내역',
+            '카테고리별 열람',
             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 14),
-          _SegmentedBar(items: leanItems),
-          const SizedBox(height: 6),
-          for (final item in leanItems) _LegendRow(item: item),
-          const SizedBox(height: 10),
-          Divider(height: 1, color: palette.border),
-          const SizedBox(height: 14),
-          Text(
-            '카테고리별',
-            style: TextStyle(fontSize: 12, color: palette.textMuted),
-          ),
-          const SizedBox(height: 10),
           _SegmentedBar(items: catItems),
           const SizedBox(height: 6),
           for (final item in catItems) _LegendRow(item: item),

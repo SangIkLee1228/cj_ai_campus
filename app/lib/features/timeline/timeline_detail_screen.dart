@@ -5,7 +5,6 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
-import '../../shared/bias_bar.dart';
 import '../../shared/surface_card.dart';
 
 class TimelineDetailScreen extends ConsumerWidget {
@@ -191,13 +190,6 @@ class _TimelineEvents extends StatelessWidget {
                               height: 1.6,
                               color: palette.textSecondary,
                             ),
-                          ),
-                          const SizedBox(height: 7),
-                          BiasBar(
-                            compact: true,
-                            left: events[i].bias.progressive,
-                            mid: events[i].bias.moderate,
-                            right: events[i].bias.conservative,
                           ),
                         ],
                       ),

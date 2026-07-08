@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
-import '../../shared/bias_bar.dart';
 import '../../shared/surface_card.dart';
-import '../../shared/thumb_placeholder.dart';
+import '../../shared/news_thumb.dart';
 
 class IssueDetailScreen extends ConsumerStatefulWidget {
   final String issueId;
@@ -133,16 +133,16 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (var i = 0; i < issue.biasQuotes.length; i++)
+                    for (var i = 0; i < issue.outletQuotes.length; i++)
                       Padding(
                         padding: EdgeInsets.only(
-                          bottom: i < issue.biasQuotes.length - 1 ? 14 : 0,
+                          bottom: i < issue.outletQuotes.length - 1 ? 14 : 0,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${labelForSide(issue.biasQuotes[i].lean)} · ${issue.biasQuotes[i].outlet}',
+                              issue.outletQuotes[i].outlet,
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -151,7 +151,7 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              issue.biasQuotes[i].quote,
+                              issue.outletQuotes[i].quote,
                               style: TextStyle(
                                 fontSize: 13,
                                 height: 1.65,
@@ -164,28 +164,15 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              const _SectionHeader(icon: Icons.bar_chart, title: '보도 비율'),
-              const SizedBox(height: 12),
-              BiasBar(
-                left: issue.politicalDistribution.progressive,
-                mid: issue.politicalDistribution.moderate,
-                right: issue.politicalDistribution.conservative,
-              ),
-              const SizedBox(height: 24),
-              for (final side in const [
-                PoliticalSide.progressive,
-                PoliticalSide.moderate,
-                PoliticalSide.conservative,
-              ])
-                if ((issue.articlesBySide[side] ?? []).isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: _SideArticleGroup(
-                      side: side,
-                      articles: issue.articlesBySide[side]!,
-                    ),
-                  ),
+              if (issue.articles.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                const _SectionHeader(
+                  icon: Icons.article_outlined,
+                  title: '언론사별 원문 기사',
+                ),
+                const SizedBox(height: 12),
+                _ArticleLinkList(articles: issue.articles),
+              ],
             ],
           );
         },
@@ -217,72 +204,88 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _SideArticleGroup extends StatelessWidget {
-  final PoliticalSide side;
-  final List<SideArticle> articles;
+/// 언론사별 원문 기사 목록. 각 행을 탭하면 원문 기사를 앱 내 브라우저로 연다.
+class _ArticleLinkList extends StatelessWidget {
+  final List<Article> articles;
 
-  const _SideArticleGroup({required this.side, required this.articles});
+  const _ArticleLinkList({required this.articles});
+
+  Future<void> _open(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    final ok = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('원문을 열 수 없습니다.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${labelForSide(side)} 언론 기사',
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 10),
-        SurfaceCard(
-          child: Column(
-            children: [
-              for (var i = 0; i < articles.length; i++)
-                Container(
-                  padding: EdgeInsets.only(bottom: i < articles.length - 1 ? 14 : 0),
-                  margin: EdgeInsets.only(bottom: i < articles.length - 1 ? 14 : 0),
-                  decoration: i < articles.length - 1
-                      ? BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: palette.border),
-                          ),
-                        )
-                      : null,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const ThumbPlaceholder(size: 52, radius: 10),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              articles[i].outlet,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: palette.textMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              articles[i].headline,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                height: 1.45,
-                                color: palette.bodyText,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    return SurfaceCard(
+      child: Column(
+        children: [
+          for (var i = 0; i < articles.length; i++)
+            InkWell(
+              onTap: () => _open(context, articles[i].url),
+              child: Container(
+                padding: EdgeInsets.only(
+                  top: i == 0 ? 0 : 14,
+                  bottom: i < articles.length - 1 ? 14 : 0,
                 ),
-            ],
-          ),
-        ),
-      ],
+                decoration: i < articles.length - 1
+                    ? BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: palette.border),
+                        ),
+                      )
+                    : null,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    NewsThumb(
+                      imageUrl: articles[i].imageUrl,
+                      size: 52,
+                      radius: 10,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            articles[i].outlet,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: palette.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            articles[i].headline,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              height: 1.45,
+                              color: palette.bodyText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.open_in_new,
+                      size: 16,
+                      color: palette.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
