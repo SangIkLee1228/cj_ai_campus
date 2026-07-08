@@ -1,26 +1,12 @@
 """DB → Flutter 앱 Issue 모델(app/assets/mock/issues.json 형식) 변환."""
 
 import json
-from collections import Counter
 from datetime import timezone, timedelta
 
 from . import config
 from .db import get_conn, loads_list, parse_dt
 
 KST = timezone(timedelta(hours=9))
-LEANS = ("progressive", "moderate", "conservative")
-
-
-def _distribution(lean_counts: Counter) -> dict:
-    total = sum(lean_counts.get(l, 0) for l in LEANS)
-    if total == 0:
-        return {"progressive": 33, "moderate": 34, "conservative": 33}
-    pct = {l: round(lean_counts.get(l, 0) * 100 / total) for l in LEANS}
-    # 반올림 오차 보정: 합이 100이 되도록 최대 항목에 반영
-    diff = 100 - sum(pct.values())
-    biggest = max(pct, key=pct.get)
-    pct[biggest] += diff
-    return pct
 
 
 def _kst_iso(value: str) -> str:
@@ -44,22 +30,32 @@ def build_issue_json(conn, issue_row) -> dict:
         )
     ]
 
-    lean_counts = Counter(a["lean"] for a in articles)
-
-    # 성향별 대표 헤드라인 (최신 기사 우선)
-    bias_quotes, articles_by_side = [], {}
-    for lean in LEANS:
-        side_articles = [a for a in articles if a["lean"] == lean]
-        if not side_articles:
+    # 다각도 요약: 언론사별 대표 헤드라인 (최신 기사 우선, 언론사당 1건)
+    outlet_quotes, seen_outlets = [], set()
+    for a in reversed(articles):
+        if a["outlet"] in seen_outlets:
             continue
-        articles_by_side[lean] = [
-            {"outlet": a["outlet"], "headline": a["title"]}
-            for a in side_articles[-3:][::-1]
-        ]
-        latest = side_articles[-1]
-        bias_quotes.append(
-            {"lean": lean, "outlet": latest["outlet"], "quote": latest["title"]}
+        seen_outlets.add(a["outlet"])
+        outlet_quotes.append({"outlet": a["outlet"], "quote": a["title"]})
+        if len(outlet_quotes) >= 4:
+            break
+
+    # 원문 기사 링크: 최신순, url 중복 제거 (앱에서 원문으로 바로 이동)
+    article_links, seen_urls = [], set()
+    for a in reversed(articles):
+        if a["url"] in seen_urls:
+            continue
+        seen_urls.add(a["url"])
+        article_links.append(
+            {
+                "outlet": a["outlet"],
+                "headline": a["title"],
+                "url": a["url"],
+                "imageUrl": a["image_url"] or None,
+            }
         )
+        if len(article_links) >= 20:
+            break
 
     timeline_events = []
     for ev in events:
@@ -69,7 +65,6 @@ def build_issue_json(conn, issue_row) -> dict:
                 "date": _kst_iso(ev["date"]),
                 "title": ev["title"] or (ev_articles[-1]["title"] if ev_articles else ""),
                 "desc": ev["desc"],
-                "bias": _distribution(Counter(a["lean"] for a in ev_articles)),
             }
         )
 
@@ -77,18 +72,23 @@ def build_issue_json(conn, issue_row) -> dict:
     if not objective and events:
         objective = " ".join(loads_list(events[-1]["facts"])[:2]) or events[-1]["desc"]
 
+    # 대표 이미지: 가장 최근 기사부터 역순으로 이미지가 있는 첫 기사
+    image_url = next(
+        (a["image_url"] for a in reversed(articles) if a["image_url"]), None
+    )
+
     return {
         "id": str(issue_row["id"]),
+        "imageUrl": image_url,
         "category": issue_row["category"],
         "title": issue_row["title"] or (events[-1]["title"] if events else ""),
         "updatedAt": _kst_iso(issue_row["updated_at"]),
         "sources": len({a["outlet"] for a in articles}),
         "views": 0,
         "stages": len(events),
-        "politicalDistribution": _distribution(lean_counts),
         "objectiveFact": objective,
-        "biasQuotes": bias_quotes,
-        "articlesBySide": articles_by_side,
+        "outletQuotes": outlet_quotes,
+        "articles": article_links,
         "timelineEvents": timeline_events,
         "timelineSummary": issue_row["timeline_summary"] or None,
     }

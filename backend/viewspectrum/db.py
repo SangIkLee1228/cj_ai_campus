@@ -10,10 +10,10 @@ CREATE TABLE IF NOT EXISTS articles (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     url          TEXT UNIQUE NOT NULL,
     outlet       TEXT NOT NULL,
-    lean         TEXT NOT NULL DEFAULT 'moderate',
     category     TEXT NOT NULL DEFAULT '전체',
     title        TEXT NOT NULL,
     body         TEXT NOT NULL DEFAULT '',
+    image_url    TEXT NOT NULL DEFAULT '',
     published_at TEXT NOT NULL,
     event_id     INTEGER
 );
@@ -49,7 +49,18 @@ def get_conn(db_path: Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    _migrate(conn)
     return conn
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """기존 DB에 새 컬럼을 추가한다 (CREATE IF NOT EXISTS는 컬럼을 못 늘린다)."""
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(articles)")}
+    if "image_url" not in cols:
+        conn.execute(
+            "ALTER TABLE articles ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"
+        )
+        conn.commit()
 
 
 def parse_dt(value: str) -> datetime:

@@ -239,8 +239,8 @@ def demo() -> None:
 
     conn = get_conn(demo_db)
     conn.executemany(
-        """INSERT INTO articles(url, outlet, lean, category, title, body, published_at)
-           VALUES (:url, :outlet, :lean, :category, :title, :body, :published_at)""",
+        """INSERT INTO articles(url, outlet, category, title, body, published_at)
+           VALUES (:url, :outlet, :category, :title, :body, :published_at)""",
         samples,
     )
     conn.commit()
