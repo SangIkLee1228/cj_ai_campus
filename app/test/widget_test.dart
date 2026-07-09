@@ -10,10 +10,14 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(child: ViewSpectrumApp()),
     );
-    await tester.pumpAndSettle();
+    // 데이터 로딩 스피너는 계속 애니메이션되므로 pumpAndSettle 대신
+    // 유한한 시간만 흘려보내 mock 데이터 로딩이 끝나길 기다린다.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('뷰스펙트럼'), findsOneWidget);
-    expect(find.text('홈'), findsOneWidget);
+    expect(find.text('틀다'), findsOneWidget);
+    expect(find.text('영상'), findsOneWidget);
+    expect(find.text('기사'), findsOneWidget);
     expect(find.text('타임라인'), findsOneWidget);
     expect(find.text('스크랩'), findsOneWidget);
     expect(find.text('마이페이지'), findsOneWidget);
