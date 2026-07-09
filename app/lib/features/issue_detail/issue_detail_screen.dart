@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/providers.dart';
@@ -62,9 +64,9 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
             icon: const Icon(Icons.ios_share),
             tooltip: '공유',
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('공유 기능은 준비 중입니다.')),
-              );
+              final issue = issueAsync.value;
+              if (issue == null) return;
+              _shareIssue(context, issue);
             },
           ),
         ],
@@ -220,6 +222,31 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
       ),
     );
   }
+}
+
+/// 이슈를 텍스트로 공유한다. 첫 번째 원문 기사 링크가 있으면 같이 붙인다.
+/// OS 공유 시트를 지원하지 않는 환경(예: 보안 컨텍스트가 아닌 웹)에서는
+/// 클립보드 복사로 대체한다.
+Future<void> _shareIssue(BuildContext context, Issue issue) async {
+  final link = issue.articles.isNotEmpty ? '\n\n${issue.articles.first.url}' : '';
+  final text = '[${issue.category}] ${issue.title}$link';
+
+  try {
+    final result = await Share.share(text, subject: issue.title);
+    if (result.status == ShareResultStatus.unavailable && context.mounted) {
+      await _copyShareText(context, text);
+    }
+  } catch (_) {
+    if (context.mounted) await _copyShareText(context, text);
+  }
+}
+
+Future<void> _copyShareText(BuildContext context, String text) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('공유 내용을 클립보드에 복사했어요.')),
+  );
 }
 
 class _SectionHeader extends StatelessWidget {
