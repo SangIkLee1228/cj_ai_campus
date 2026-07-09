@@ -5,6 +5,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/issue.dart';
 import '../../data/models/view_history_entry.dart';
+import '../../shared/skeleton.dart';
 import '../../shared/surface_card.dart';
 
 enum _Period { oneMonth, threeMonths }
@@ -39,7 +40,46 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
         automaticallyImplyLeading: false,
       ),
       body: statsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Shimmer(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+            children: [
+              const Row(
+                children: [
+                  SkeletonCircle(size: 48),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SkeletonBox(height: 16, width: 100),
+                        SizedBox(height: 6),
+                        SkeletonBox(height: 12, width: 140),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              const SkeletonBox(height: 180, width: double.infinity, radius: 14),
+              const SizedBox(height: 12),
+              const SkeletonBox(height: 140, width: double.infinity, radius: 14),
+              const SizedBox(height: 24),
+              const SkeletonBox(height: 14, width: 60),
+              const SizedBox(height: 12),
+              for (var i = 0; i < 4; i++) ...[
+                const Row(
+                  children: [
+                    SkeletonCircle(size: 24),
+                    SizedBox(width: 16),
+                    Expanded(child: SkeletonBox(height: 14, width: double.infinity)),
+                  ],
+                ),
+                const SizedBox(height: 20),
+              ],
+            ],
+          ),
+        ),
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (stats) {
           return ListView(

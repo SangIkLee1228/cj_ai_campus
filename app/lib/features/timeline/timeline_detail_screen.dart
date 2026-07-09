@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
+import '../../shared/skeleton.dart';
 import '../../shared/surface_card.dart';
 
 class TimelineDetailScreen extends ConsumerWidget {
@@ -49,7 +50,47 @@ class TimelineDetailScreen extends ConsumerWidget {
         ],
       ),
       body: issueAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Shimmer(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: [
+              const SkeletonBox(height: 12, width: 90),
+              const SizedBox(height: 8),
+              const SkeletonBox(height: 18, width: double.infinity),
+              const SizedBox(height: 6),
+              const SkeletonBox(height: 18, width: 180),
+              const SizedBox(height: 24),
+              const SkeletonBox(height: 13, width: 70),
+              const SizedBox(height: 16),
+              for (var i = 0; i < 3; i++) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SkeletonCircle(size: 11),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SkeletonBox(height: 10, width: 60),
+                          const SizedBox(height: 5),
+                          const SkeletonBox(height: 14, width: 150),
+                          const SizedBox(height: 6),
+                          const SkeletonBox(height: 12, width: double.infinity),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (i < 2) const SizedBox(height: 20),
+              ],
+              const SizedBox(height: 20),
+              const SkeletonBox(height: 13, width: 60),
+              const SizedBox(height: 12),
+              const SkeletonBox(height: 100, width: double.infinity, radius: 14),
+            ],
+          ),
+        ),
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (issue) {
           if (issue == null) {

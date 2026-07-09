@@ -9,6 +9,7 @@ import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
 import '../../shared/surface_card.dart';
 import '../../shared/news_thumb.dart';
+import '../../shared/skeleton.dart';
 
 class IssueDetailScreen extends ConsumerStatefulWidget {
   final String issueId;
@@ -69,7 +70,29 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
         ],
       ),
       body: issueAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Shimmer(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: [
+              const SkeletonBox(height: 12, width: 50),
+              const SizedBox(height: 8),
+              const SkeletonBox(height: 20, width: double.infinity),
+              const SizedBox(height: 6),
+              const SkeletonBox(height: 20, width: 200),
+              const SizedBox(height: 10),
+              const SkeletonBox(height: 12, width: 140),
+              const SizedBox(height: 16),
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: SkeletonBox(radius: 14),
+              ),
+              const SizedBox(height: 20),
+              const SkeletonBox(height: 90, width: double.infinity, radius: 14),
+              const SizedBox(height: 24),
+              const SkeletonBox(height: 150, width: double.infinity, radius: 14),
+            ],
+          ),
+        ),
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (issue) {
           if (issue == null) {

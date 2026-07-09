@@ -4,6 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/time_format.dart';
 import '../data/models/issue.dart';
 import 'news_thumb.dart';
+import 'skeleton.dart';
 
 class IssueCard extends StatelessWidget {
   final Issue issue;
@@ -77,6 +78,48 @@ class IssueCard extends StatelessWidget {
             NewsThumb(imageUrl: issue.imageUrl, size: 58, radius: 8),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// [IssueCard]와 같은 모양의 로딩 placeholder. 목록 데이터가 로딩 중일 때
+/// 여러 개를 이어 붙여서 쓴다.
+class IssueCardSkeleton extends StatelessWidget {
+  final bool showBottomBorder;
+
+  const IssueCardSkeleton({super.key, this.showBottomBorder = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        border: showBottomBorder
+            ? Border(bottom: BorderSide(color: palette.border))
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SkeletonBox(width: 20, height: 20, radius: 4),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SkeletonBox(height: 14, width: double.infinity),
+                const SizedBox(height: 6),
+                const SkeletonBox(height: 14, width: 160),
+                const SizedBox(height: 8),
+                const SkeletonBox(height: 10, width: 110),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          const SkeletonBox(width: 58, height: 58, radius: 8),
+        ],
       ),
     );
   }

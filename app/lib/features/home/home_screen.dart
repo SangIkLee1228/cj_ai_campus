@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/models/issue.dart';
 import '../../shared/category_pill_row.dart';
 import '../../shared/issue_card.dart';
+import '../../shared/skeleton.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -120,9 +121,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           issuesAsync.when(
-            loading: () => const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
+            loading: () => SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
+              sliver: SliverToBoxAdapter(
+                child: Shimmer(
+                  child: Column(
+                    children: List.generate(
+                      6,
+                      (i) => IssueCardSkeleton(showBottomBorder: i < 5),
+                    ),
+                  ),
+                ),
+              ),
             ),
             error: (err, _) => SliverFillRemaining(
               hasScrollBody: false,

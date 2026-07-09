@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/issue_card.dart';
+import '../../shared/skeleton.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -53,7 +54,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ],
       ),
       body: issuesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Shimmer(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: List.generate(
+              6,
+              (i) => IssueCardSkeleton(showBottomBorder: i < 5),
+            ),
+          ),
+        ),
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (issues) {
           if (_query.isEmpty) {

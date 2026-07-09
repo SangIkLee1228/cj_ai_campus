@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
 import '../../shared/news_thumb.dart';
+import '../../shared/skeleton.dart';
 
 /// 데일리 이슈 캐러셀에서 노출할 개수.
 const _kTopN = 10;
@@ -26,7 +27,39 @@ class TimelineScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
       ),
       body: issuesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Shimmer(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(0, 20, 0, 90),
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: SkeletonBox(height: 13, width: 120),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: AspectRatio(
+                  aspectRatio: 3 / 4,
+                  child: SkeletonBox(radius: 18),
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: SkeletonBox(height: 12, width: 100),
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: List.generate(
+                    4,
+                    (i) => _TimelineRowSkeleton(showBottomBorder: i < 3),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (issues) {
           final sorted = [...issues]
@@ -300,6 +333,45 @@ class _TimelineRow extends StatelessWidget {
             Icon(Icons.chevron_right, size: 16, color: palette.textMuted),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// [_TimelineRow]와 같은 모양의 로딩 placeholder.
+class _TimelineRowSkeleton extends StatelessWidget {
+  final bool showBottomBorder;
+
+  const _TimelineRowSkeleton({required this.showBottomBorder});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 15),
+      decoration: BoxDecoration(
+        border: showBottomBorder
+            ? Border(bottom: BorderSide(color: palette.border))
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: const [
+          SkeletonBox(width: 54, height: 54, radius: 11),
+          SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(height: 14, width: double.infinity),
+                SizedBox(height: 6),
+                SkeletonBox(height: 14, width: 120),
+                SizedBox(height: 7),
+                SkeletonBox(height: 10, width: 90),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

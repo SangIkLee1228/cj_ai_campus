@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
+import '../../shared/skeleton.dart';
 import '../../shared/thumb_placeholder.dart';
 
 enum _ScrapTab { scrap, history }
@@ -52,7 +53,15 @@ class _ScrapScreenState extends ConsumerState<ScrapScreen> {
           const SizedBox(height: 8),
           Expanded(
             child: issuesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => Shimmer(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
+                  children: List.generate(
+                    6,
+                    (i) => _FlatRowSkeleton(showBottomBorder: i < 5),
+                  ),
+                ),
+              ),
               error: (err, _) => Center(child: Text('불러오기 실패: $err')),
               data: (issues) {
                 final issueById = {for (final issue in issues) issue.id: issue};
@@ -249,6 +258,45 @@ class _FlatRow extends StatelessWidget {
             ?trailing,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// [_FlatRow]와 같은 모양의 로딩 placeholder.
+class _FlatRowSkeleton extends StatelessWidget {
+  final bool showBottomBorder;
+
+  const _FlatRowSkeleton({required this.showBottomBorder});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 15),
+      decoration: BoxDecoration(
+        border: showBottomBorder
+            ? Border(bottom: BorderSide(color: palette.border))
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          SkeletonBox(width: 58, height: 58, radius: 11),
+          SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(height: 10.5, width: 50),
+                SizedBox(height: 6),
+                SkeletonBox(height: 14, width: double.infinity),
+                SizedBox(height: 6),
+                SkeletonBox(height: 10.5, width: 90),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
