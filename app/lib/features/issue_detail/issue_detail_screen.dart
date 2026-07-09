@@ -38,6 +38,12 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const SizedBox.shrink(),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: '뒤로가기',
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.view_timeline_outlined),
@@ -97,6 +103,18 @@ class _IssueDetailScreenState extends ConsumerState<IssueDetailScreen> {
                   color: palette.textMuted,
                 ),
               ),
+              if (issue.imageUrl != null && issue.imageUrl!.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: NewsThumb(
+                    imageUrl: issue.imageUrl,
+                    width: double.infinity,
+                    height: double.infinity,
+                    radius: 14,
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
               const _SectionHeader(icon: Icons.description_outlined, title: '객관적 팩트'),
               const SizedBox(height: 12),

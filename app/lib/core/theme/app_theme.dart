@@ -148,6 +148,11 @@ ThemeData _buildTheme(Brightness brightness, AppPalette palette) {
       backgroundColor: palette.surface2,
       foregroundColor: palette.bodyText,
       elevation: 0,
+      // Material3 기본값은 본문을 스크롤하면 AppBar에 surfaceTint가
+      // 오버레이돼 배경색이 미묘하게 변한다. 스크롤 여부와 무관하게
+      // backgroundColor(흰색)로 고정되도록 둘 다 끈다.
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       centerTitle: false,
     ),
     cardTheme: CardThemeData(

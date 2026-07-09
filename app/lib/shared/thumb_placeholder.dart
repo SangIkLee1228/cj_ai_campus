@@ -6,23 +6,33 @@ import '../core/theme/app_theme.dart';
 /// article/issue image placeholder.
 class ThumbPlaceholder extends StatelessWidget {
   final double size;
+  final double? width;
+  final double? height;
   final double radius;
 
-  const ThumbPlaceholder({super.key, this.size = 64, this.radius = 10});
+  const ThumbPlaceholder({
+    super.key,
+    this.size = 64,
+    this.width,
+    this.height,
+    this.radius = 10,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final w = width ?? size;
+    final h = height ?? size;
     return Container(
-      width: size,
-      height: size,
+      width: w,
+      height: h,
       decoration: BoxDecoration(
         color: palette.surface1,
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Icon(
         Icons.image_outlined,
-        size: size * 0.4,
+        size: (w < h ? w : h) * 0.4,
         color: palette.textMuted,
       ),
     );

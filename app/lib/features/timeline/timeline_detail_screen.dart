@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
@@ -20,6 +21,12 @@ class TimelineDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const SizedBox.shrink(),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: '뒤로가기',
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),

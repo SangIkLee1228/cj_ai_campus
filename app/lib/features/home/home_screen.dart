@@ -19,10 +19,10 @@ class HomeScreen extends ConsumerStatefulWidget {
 /// 데일리 이슈 탭에서 노출할 최대 순위.
 const _kMaxRank = 99;
 
-enum _SortMode { latest, mostViewed }
+enum _SortMode { latest, popular }
 
 String _sortLabel(_SortMode mode) =>
-    mode == _SortMode.latest ? '최신순' : '많이 조회한 순';
+    mode == _SortMode.latest ? '최신순' : '인기순';
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _activeTab = '데일리 이슈';
@@ -135,13 +135,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     .where((i) => i.category == _activeTab)
                     .toList();
                 if (_sortMode == _SortMode.latest) {
+                  // 최신순: 기사가 작성된 시간(가장 최근 사건 시각) 기준
                   sorted.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
                 } else {
-                  // 많이 조회한 순 (동률이면 최신순)
+                  // 인기순: 많은 언론사가 보도한 이슈일수록 위로 (동률이면 최신순)
                   sorted.sort((a, b) {
-                    final byViews = b.views.compareTo(a.views);
-                    return byViews != 0
-                        ? byViews
+                    final bySources = b.sources.compareTo(a.sources);
+                    return bySources != 0
+                        ? bySources
                         : b.updatedAt.compareTo(a.updatedAt);
                   });
                 }
@@ -176,7 +177,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// 카테고리 탭의 정렬 방식(최신순 / 많이 조회한 순)을 고르는 드롭다운.
+/// 정렬 드롭다운의 표시/메뉴 글씨에 공통으로 쓰는 스타일.
+/// 팝업 배경을 항상 흰색으로 고정하므로, 다크 모드에서도 잘 보이도록
+/// 팔레트 색상 대신 고정 색을 쓴다.
+const _kSortDropdownTextStyle = TextStyle(
+  fontSize: 12,
+  fontWeight: FontWeight.w600,
+  color: Color(0xFF555566),
+);
+
+/// 카테고리 탭의 정렬 방식(최신순 / 조회순)을 고르는 드롭다운.
 class _SortDropdown extends StatelessWidget {
   final _SortMode value;
   final ValueChanged<_SortMode> onChanged;
@@ -185,29 +195,32 @@ class _SortDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return PopupMenuButton<_SortMode>(
       initialValue: value,
       onSelected: onChanged,
       padding: EdgeInsets.zero,
       position: PopupMenuPosition.under,
       tooltip: '정렬 방식',
+      color: Colors.white,
+      constraints: const BoxConstraints(minWidth: 76),
       itemBuilder: (context) => [
         for (final mode in _SortMode.values)
-          PopupMenuItem(value: mode, child: Text(_sortLabel(mode))),
+          PopupMenuItem(
+            value: mode,
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(_sortLabel(mode), style: _kSortDropdownTextStyle),
+          ),
       ],
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            _sortLabel(value),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: palette.textSecondary,
-            ),
+          Text(_sortLabel(value), style: _kSortDropdownTextStyle),
+          const Icon(
+            Icons.arrow_drop_down,
+            size: 18,
+            color: Color(0xFF555566),
           ),
-          Icon(Icons.arrow_drop_down, size: 18, color: palette.textSecondary),
         ],
       ),
     );
