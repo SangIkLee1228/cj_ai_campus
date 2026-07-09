@@ -123,7 +123,7 @@ class _ScrapList extends ConsumerWidget {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
       itemCount: entries.length,
       itemBuilder: (context, index) {
         final entry = entries[index];
@@ -162,7 +162,7 @@ class _HistoryList extends ConsumerWidget {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
       itemCount: history.length,
       itemBuilder: (context, index) {
         final entry = history[index];

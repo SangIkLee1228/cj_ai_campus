@@ -43,11 +43,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           SliverAppBar(
             floating: true,
             snap: true,
-            title: const Text(
-              '틀다',
-              style: TextStyle(fontWeight: FontWeight.w800),
+            centerTitle: true,
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.newspaper_rounded, size: 22, color: palette.accent),
+                const SizedBox(width: 6),
+                const Text(
+                  '틀다',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ],
             ),
             actions: [
+              IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: '검색',
+                onPressed: () => context.push('/search'),
+              ),
               Stack(
                 alignment: Alignment.center,
                 children: [
@@ -154,7 +167,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 );
               }
               return SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
                 sliver: SliverList.builder(
                   itemCount: sorted.length,
                   itemBuilder: (context, index) {

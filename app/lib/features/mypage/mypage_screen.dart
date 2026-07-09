@@ -43,7 +43,7 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
         error: (err, _) => Center(child: Text('불러오기 실패: $err')),
         data: (stats) {
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
             children: [
               InkWell(
                 onTap: () => _showStub(context),

@@ -5,8 +5,10 @@ import '../../features/issue_detail/issue_detail_screen.dart';
 import '../../features/mypage/mypage_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/scrap/scrap_screen.dart';
+import '../../features/search/search_screen.dart';
 import '../../features/timeline/timeline_detail_screen.dart';
 import '../../features/timeline/timeline_screen.dart';
+import '../../features/youtube/youtube_screen.dart';
 import '../../shared/bottom_nav_shell.dart';
 
 final appRouter = GoRouter(
@@ -16,6 +18,11 @@ final appRouter = GoRouter(
       builder: (context, state, navigationShell) =>
           BottomNavShell(navigationShell: navigationShell),
       branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/youtube', builder: (context, state) => const YoutubeScreen()),
+          ],
+        ),
         StatefulShellBranch(
           routes: [
             GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
@@ -41,6 +48,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/notifications',
       builder: (context, state) => const NotificationsScreen(),
+    ),
+    GoRoute(
+      path: '/search',
+      builder: (context, state) => const SearchScreen(),
     ),
     GoRoute(
       path: '/issue/:issueId',
