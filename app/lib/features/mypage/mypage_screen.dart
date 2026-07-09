@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
@@ -185,12 +186,12 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
               _SettingsRow(
                 icon: Icons.tune,
                 label: '선호 카테고리 편집',
-                onTap: () => _showStub(context),
+                onTap: () => context.push('/category-order'),
               ),
               _SettingsRow(
                 icon: Icons.notifications_none,
                 label: '알림 설정',
-                onTap: () => _showStub(context),
+                onTap: () => context.push('/notifications/settings'),
               ),
               _SettingsRow(
                 icon: Icons.dark_mode_outlined,

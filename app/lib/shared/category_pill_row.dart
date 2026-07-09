@@ -1,36 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/providers.dart';
 import '../core/theme/app_theme.dart';
 
-const kHomeTabs = [
-  '데일리 이슈',
-  '정치',
-  '경제',
-  '사회',
-  '생활/문화',
-  'IT',
-  '스포츠',
-  '국제',
-];
-
 /// Horizontal scrolling underline-tab row used at the top of the home
-/// screen, matching the Figma prototype's category tabs.
-class CategoryPillRow extends StatelessWidget {
+/// screen, matching the Figma prototype's category tabs. '데일리 이슈'는
+/// 항상 맨 앞에 고정되고, 나머지 카테고리 순서는 마이페이지에서 사용자가
+/// 바꿀 수 있다([categoryOrderProvider]).
+class CategoryPillRow extends ConsumerWidget {
   final String active;
   final ValueChanged<String> onSelected;
 
   const CategoryPillRow({super.key, required this.active, required this.onSelected});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
+    final order = ref.watch(categoryOrderProvider);
+    final tabs = ['데일리 이슈', ...order];
+
     return SizedBox(
       height: 44,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: kHomeTabs.length,
+        itemCount: tabs.length,
         itemBuilder: (context, index) {
-          final tab = kHomeTabs[index];
+          final tab = tabs[index];
           final selected = tab == active;
           return InkWell(
             onTap: () => onSelected(tab),

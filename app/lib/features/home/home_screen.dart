@@ -200,15 +200,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// 정렬 드롭다운의 표시/메뉴 글씨에 공통으로 쓰는 스타일.
-/// 팝업 배경을 항상 흰색으로 고정하므로, 다크 모드에서도 잘 보이도록
-/// 팔레트 색상 대신 고정 색을 쓴다.
-const _kSortDropdownTextStyle = TextStyle(
-  fontSize: 12,
-  fontWeight: FontWeight.w600,
-  color: Color(0xFF555566),
-);
-
 /// 카테고리 탭의 정렬 방식(최신순 / 조회순)을 고르는 드롭다운.
 class _SortDropdown extends StatelessWidget {
   final _SortMode value;
@@ -218,13 +209,18 @@ class _SortDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final textStyle = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: palette.textSecondary,
+    );
     return PopupMenuButton<_SortMode>(
       initialValue: value,
       onSelected: onChanged,
       padding: EdgeInsets.zero,
       position: PopupMenuPosition.under,
-      tooltip: '정렬 방식',
-      color: Colors.white,
+      color: palette.surface2,
       constraints: const BoxConstraints(minWidth: 76),
       itemBuilder: (context) => [
         for (final mode in _SortMode.values)
@@ -232,18 +228,14 @@ class _SortDropdown extends StatelessWidget {
             value: mode,
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(_sortLabel(mode), style: _kSortDropdownTextStyle),
+            child: Text(_sortLabel(mode), style: textStyle),
           ),
       ],
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(_sortLabel(value), style: _kSortDropdownTextStyle),
-          const Icon(
-            Icons.arrow_drop_down,
-            size: 18,
-            color: Color(0xFF555566),
-          ),
+          Text(_sortLabel(value), style: textStyle),
+          Icon(Icons.arrow_drop_down, size: 18, color: palette.textSecondary),
         ],
       ),
     );

@@ -2,7 +2,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/home/home_screen.dart';
 import '../../features/issue_detail/issue_detail_screen.dart';
+import '../../features/mypage/category_order_screen.dart';
 import '../../features/mypage/mypage_screen.dart';
+import '../../features/notifications/notification_settings_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/scrap/scrap_screen.dart';
 import '../../features/search/search_screen.dart';
@@ -48,6 +50,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/notifications',
       builder: (context, state) => const NotificationsScreen(),
+    ),
+    GoRoute(
+      path: '/notifications/settings',
+      builder: (context, state) => const NotificationSettingsScreen(),
+    ),
+    GoRoute(
+      path: '/category-order',
+      builder: (context, state) => const CategoryOrderScreen(),
     ),
     GoRoute(
       path: '/search',
