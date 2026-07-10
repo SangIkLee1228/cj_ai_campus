@@ -166,7 +166,7 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '홈에서 기사를 읽으면 리포트가 채워져요.',
+                        '기사를 읽으면 리포트가 채워져요.',
                         style: TextStyle(
                           fontSize: 12,
                           color: palette.textMuted,

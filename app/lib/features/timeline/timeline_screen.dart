@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../data/models/issue.dart';
+import '../../shared/app_logo_title.dart';
 import '../../shared/news_thumb.dart';
 import '../../shared/skeleton.dart';
 
@@ -20,11 +21,46 @@ class TimelineScreen extends ConsumerWidget {
     final palette = context.palette;
     final issuesAsync = ref.watch(issuesProvider);
     final history = ref.watch(viewHistoryProvider);
+    final notifications = ref.watch(notificationsNotifierProvider);
+    final hasUnread = notifications.any((n) => n.unread);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('타임라인'),
         automaticallyImplyLeading: false,
+        centerTitle: true,
+        title: AppLogoTitle(color: palette.bodyText),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: '검색',
+            onPressed: () => context.push('/search'),
+          ),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications_none),
+                tooltip: '알림',
+                onPressed: () => context.push('/notifications'),
+              ),
+              if (hasUnread)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: palette.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
       body: issuesAsync.when(
         loading: () => Shimmer(
@@ -38,7 +74,7 @@ class TimelineScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: AspectRatio(
-                  aspectRatio: 3 / 4,
+                  aspectRatio: 4 / 5,
                   child: SkeletonBox(radius: 18),
                 ),
               ),
@@ -103,33 +139,16 @@ class TimelineScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                AspectRatio(
-                  aspectRatio: 3 / 4,
-                  child: PageView.builder(
-                    controller: PageController(viewportFraction: 0.86),
-                    itemCount: top.length,
-                    itemBuilder: (context, index) {
-                      final issue = top[index];
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          left: index == 0 ? 16 : 0,
-                          right: 12,
-                        ),
-                        child: _DailyIssueCard(
-                          rank: index + 1,
-                          issue: issue,
-                          onTap: () => context.push('/timeline/${issue.id}'),
-                        ),
-                      );
-                    },
-                  ),
+                _DailyIssueCarousel(
+                  issues: top,
+                  onOpen: (issue) => context.push('/timeline/${issue.id}'),
                 ),
                 const SizedBox(height: 28),
               ],
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  '내가 조회한 뉴스',
+                  '내가 조회한 뉴스 타임라인',
                   style: TextStyle(fontSize: 12.5, color: palette.textMuted),
                 ),
               ),
@@ -144,7 +163,7 @@ class TimelineScreen extends ConsumerWidget {
                       const Text('아직 조회한 뉴스가 없어요.'),
                       const SizedBox(height: 4),
                       Text(
-                        '홈에서 기사를 읽으면 타임라인이 여기에 쌓여요.',
+                        '기사의 타임라인 조회 시 여기에 쌓여요.',
                         style: TextStyle(fontSize: 12, color: palette.textMuted),
                       ),
                     ],
@@ -172,6 +191,101 @@ class TimelineScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// 포커스된 카드는 원래 높이로, 대기열 카드는 낮은 높이로 보여주는 캐러셀.
+/// 대기열 카드를 탭하면 먼저 포커스로 이동하고, 포커스 카드를 탭하면 상세로 이동한다.
+class _DailyIssueCarousel extends StatefulWidget {
+  final List<Issue> issues;
+  final ValueChanged<Issue> onOpen;
+
+  const _DailyIssueCarousel({required this.issues, required this.onOpen});
+
+  @override
+  State<_DailyIssueCarousel> createState() => _DailyIssueCarouselState();
+}
+
+class _DailyIssueCarouselState extends State<_DailyIssueCarousel> {
+  static const _minHeightFactor = 0.86;
+  static const _cardAspectRatio = 4 / 5;
+  static const _viewportFraction = 0.86;
+
+  late final PageController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PageController(viewportFraction: _viewportFraction)
+      ..addListener(_handleScroll);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handleScroll);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleScroll() => setState(() {});
+
+  void _handleTap(int index) {
+    final current = _controller.page ?? _controller.initialPage.toDouble();
+    if ((current - index).abs() < 0.5) {
+      widget.onOpen(widget.issues[index]);
+    } else {
+      _controller.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 카드 1장(오른쪽 12px 여백 기준)의 실제 폭으로 높이를 역산해야
+        // 포커스 카드가 정확히 4:5 비율로 표시된다.
+        final itemWidth = constraints.maxWidth * _viewportFraction;
+        final cardWidth = itemWidth - 12;
+        final maxCardHeight = cardWidth / _cardAspectRatio;
+
+        return SizedBox(
+          height: maxCardHeight,
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: widget.issues.length,
+            itemBuilder: (context, index) {
+              final issue = widget.issues[index];
+              final page = _controller.hasClients
+                  ? (_controller.page ?? _controller.initialPage.toDouble())
+                  : index.toDouble();
+              final delta = (page - index).abs().clamp(0.0, 1.0);
+              final heightFactor = 1 - delta * (1 - _minHeightFactor);
+
+              return Padding(
+                padding: EdgeInsets.only(
+                  left: index == 0 ? 16 : 0,
+                  right: 12,
+                ),
+                child: Align(
+                  child: SizedBox(
+                    height: maxCardHeight * heightFactor,
+                    child: _DailyIssueCard(
+                      rank: index + 1,
+                      issue: issue,
+                      onTap: () => _handleTap(index),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

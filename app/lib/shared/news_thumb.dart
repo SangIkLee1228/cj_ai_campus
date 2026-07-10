@@ -1,12 +1,16 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'thumb_placeholder.dart';
 
 /// Flutter 웹(CanvasKit)은 CORS 헤더 없는 언론사 CDN 이미지를 디코딩하지
-/// 못하므로, 웹에서 실행할 때는 백엔드 프록시를 지정한다:
-///   flutter run --dart-define=VS_IMAGE_PROXY=http://localhost:8000/img?u=
-/// 모바일 빌드는 비워 두면 원본 URL을 직접 로드한다.
-const _imageProxy = String.fromEnvironment('VS_IMAGE_PROXY');
+/// 못하므로, 웹 빌드는 기본적으로 로컬 백엔드 이미지 프록시를 거친다.
+/// 다른 백엔드 주소를 쓰려면: flutter run --dart-define=VS_IMAGE_PROXY=...
+/// 모바일 빌드는 원본 URL을 직접 로드한다(프록시 불필요).
+const _imageProxyOverride = String.fromEnvironment('VS_IMAGE_PROXY');
+String get _imageProxy => _imageProxyOverride.isNotEmpty
+    ? _imageProxyOverride
+    : (kIsWeb ? 'http://localhost:8000/img?u=' : '');
 
 /// 웹(CanvasKit) CORS 우회용 프록시가 지정돼 있으면 경유하도록 URL을 감싼다.
 String resolveImageUrl(String url) {

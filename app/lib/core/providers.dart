@@ -10,10 +10,13 @@ import '../data/repositories/api_news_repository.dart';
 import '../data/repositories/mock_news_repository.dart';
 import '../data/repositories/news_repository.dart';
 
-/// 백엔드 API 주소. 비어 있으면 번들된 mock 데이터를 사용한다.
-/// 실제 데이터로 실행: flutter run --dart-define=VS_API_URL=http://localhost:8000
-/// (Android 에뮬레이터에서는 http://10.0.2.2:8000)
-const _apiUrl = String.fromEnvironment('VS_API_URL');
+/// 백엔드 API 주소. 로컬 개발 기본값은 localhost:8000.
+/// mock 데이터로 실행: flutter run --dart-define=VS_API_URL=
+/// (Android 에뮬레이터에서 로컬 백엔드에 붙이려면 http://10.0.2.2:8000)
+const _apiUrl = String.fromEnvironment(
+  'VS_API_URL',
+  defaultValue: 'http://localhost:8000',
+);
 
 final newsRepositoryProvider = Provider<NewsRepository>((ref) {
   if (_apiUrl.isNotEmpty) return ApiNewsRepository(_apiUrl);
@@ -219,10 +222,10 @@ final viewHistoryProvider =
 
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);
 
-/// 홈 화면 카테고리 탭의 기본 순서('데일리 이슈' 제외).
+/// 기사 화면 카테고리 탭의 기본 순서('데일리 이슈' 제외).
 const kReorderableCategories = ['정치', '경제', '사회', '생활/문화', 'IT', '스포츠', '국제'];
 
-/// 홈 화면 카테고리 탭('데일리 이슈' 제외)의 사용자 지정 순서.
+/// 기사 화면 카테고리 탭('데일리 이슈' 제외)의 사용자 지정 순서.
 class CategoryOrderNotifier extends StateNotifier<List<String>> {
   CategoryOrderNotifier() : super(List.of(kReorderableCategories));
 

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:viewspectrum/app.dart';
 
 void main() {
-  testWidgets('Home screen loads with bottom navigation', (
+  testWidgets('App loads with bottom navigation', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -15,7 +15,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('틀다'), findsOneWidget);
+    expect(find.text('뉴스플로우'), findsOneWidget);
     expect(find.text('영상'), findsOneWidget);
     expect(find.text('기사'), findsOneWidget);
     expect(find.text('타임라인'), findsOneWidget);

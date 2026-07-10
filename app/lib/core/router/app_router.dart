@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
 
-import '../../features/home/home_screen.dart';
+import '../../features/article/article_screen.dart';
 import '../../features/issue_detail/issue_detail_screen.dart';
 import '../../features/mypage/category_order_screen.dart';
 import '../../features/mypage/mypage_screen.dart';
@@ -14,7 +14,7 @@ import '../../features/youtube/youtube_screen.dart';
 import '../../shared/bottom_nav_shell.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/home',
+  initialLocation: '/timeline',
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
@@ -27,7 +27,7 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+            GoRoute(path: '/article', builder: (context, state) => const ArticleScreen()),
           ],
         ),
         StatefulShellBranch(

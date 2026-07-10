@@ -6,15 +6,16 @@ import 'package:intl/intl.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/issue.dart';
+import '../../shared/app_logo_title.dart';
 import '../../shared/category_pill_row.dart';
 import '../../shared/issue_card.dart';
 import '../../shared/skeleton.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+class ArticleScreen extends ConsumerStatefulWidget {
+  const ArticleScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<ArticleScreen> createState() => _ArticleScreenState();
 }
 
 /// 데일리 이슈 탭에서 노출할 최대 순위.
@@ -25,7 +26,7 @@ enum _SortMode { latest, popular }
 String _sortLabel(_SortMode mode) =>
     mode == _SortMode.latest ? '최신순' : '인기순';
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _ArticleScreenState extends ConsumerState<ArticleScreen> {
   String _activeTab = '데일리 이슈';
   _SortMode _sortMode = _SortMode.latest;
 
@@ -45,17 +46,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             floating: true,
             snap: true,
             centerTitle: true,
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.newspaper_rounded, size: 22, color: palette.accent),
-                const SizedBox(width: 6),
-                const Text(
-                  '틀다',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ],
-            ),
+            title: AppLogoTitle(color: palette.bodyText),
             actions: [
               IconButton(
                 icon: const Icon(Icons.search),

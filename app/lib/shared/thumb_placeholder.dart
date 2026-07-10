@@ -23,6 +23,11 @@ class ThumbPlaceholder extends StatelessWidget {
     final palette = context.palette;
     final w = width ?? size;
     final h = height ?? size;
+    // width/height로 double.infinity가 넘어올 수 있다(예: Stack.expand 안에서
+    // 부모가 실제 크기를 정해주는 경우). 아이콘 크기는 항상 유한해야 하므로
+    // 무한대 값은 기본 size로 대체한다.
+    final finiteW = w.isFinite ? w : size;
+    final finiteH = h.isFinite ? h : size;
     return Container(
       width: w,
       height: h,
@@ -32,7 +37,7 @@ class ThumbPlaceholder extends StatelessWidget {
       ),
       child: Icon(
         Icons.image_outlined,
-        size: (w < h ? w : h) * 0.4,
+        size: (finiteW < finiteH ? finiteW : finiteH) * 0.4,
         color: palette.textMuted,
       ),
     );

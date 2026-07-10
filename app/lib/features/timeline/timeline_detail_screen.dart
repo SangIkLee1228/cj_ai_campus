@@ -26,7 +26,7 @@ class TimelineDetailScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back),
           tooltip: '뒤로가기',
           onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/home'),
+              context.canPop() ? context.pop() : context.go('/article'),
         ),
         actions: [
           Padding(

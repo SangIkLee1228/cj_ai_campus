@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 
-/// 홈 화면 카테고리 탭의 순서를 드래그해서 바꾸는 화면.
+/// 기사 화면 카테고리 탭의 순서를 드래그해서 바꾸는 화면.
 /// '데일리 이슈' 탭은 정렬 기준 등 특수한 의미를 가지므로 항상 맨 앞에
 /// 고정되고, 순서 변경 대상에서 제외된다.
 class CategoryOrderScreen extends ConsumerWidget {
@@ -27,7 +27,7 @@ class CategoryOrderScreen extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '오른쪽 손잡이를 눌러 드래그하면 홈 화면 카테고리 탭 순서가 바뀌어요. "데일리 이슈"는 항상 맨 앞에 고정돼요.',
+                    '오른쪽 손잡이를 눌러 드래그하면 기사 화면 카테고리 탭 순서가 바뀌어요. "데일리 이슈"는 항상 맨 앞에 고정돼요.',
                     style: TextStyle(fontSize: 12, color: palette.textMuted),
                   ),
                 ),

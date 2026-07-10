@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import '../core/theme/app_theme.dart';
 
-/// Horizontal scrolling underline-tab row used at the top of the home
+/// Horizontal scrolling underline-tab row used at the top of the article
 /// screen, matching the Figma prototype's category tabs. '데일리 이슈'는
 /// 항상 맨 앞에 고정되고, 나머지 카테고리 순서는 마이페이지에서 사용자가
 /// 바꿀 수 있다([categoryOrderProvider]).
