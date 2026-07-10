@@ -1,4 +1,4 @@
-# 뷰스펙트럼 백엔드 — 뉴스 클러스터링 & 공통 팩트 추출 파이프라인
+# 뉴스플로우 백엔드 — 뉴스 클러스터링 & 공통 팩트 추출 파이프라인
 
 같은 사건을 다룬 뉴스들을 자동으로 묶고, 언론사들이 공통으로 보도한
 객관적 사실만 추려 Flutter 앱(`app/`)의 `Issue` 모델 형식으로 내보낸다.
@@ -8,7 +8,7 @@
 ```
 RSS 수집 ──> 전처리(명사 추출) ──> ① 기사→사건 클러스터링 ──> ② 사건→이슈 연결
                                                                     │
-Flutter용 issues.json <── 내보내기 <── ③ 공통 팩트 추출 (Luxia LLM) <─┘
+Flutter용 issues.json <── 내보내기 <── ③ 공통 팩트 추출 (Claude API) <─┘
 ```
 
 ### ① 기사 → 사건(event) 클러스터링 — `cluster.py`
@@ -31,12 +31,15 @@ Flutter용 issues.json <── 내보내기 <── ③ 공통 팩트 추출 (Lu
   훨씬 낮은 임계값을 쓴다.
 - 결과물 = 앱의 **이슈 타임라인 전체**.
 
-### ③ 공통 팩트 추출 — `facts.py` + `luxia.py`
-- 사건으로 묶인 기사들을 Luxia LLM에 한 번에 넣고, **"2개 이상 언론사가 공통으로
-  보도한 검증 가능한 사실"만** JSON으로 추출하게 한다 (요약이 아니라 교차 검증).
+### ③ 공통 팩트 추출 — `facts.py` + `claude.py`
+- 사건으로 묶인 기사들을 Claude API(공식 anthropic SDK)에 한 번에 넣고, **"2개 이상
+  언론사가 공통으로 보도한 검증 가능한 사실"만** JSON으로 추출하게 한다 (요약이 아니라
+  교차 검증).
 - 기자의 해석·논평·전망·익명 인용은 프롬프트에서 명시적으로 배제.
-- 이슈 단위로는 사건 목록을 종합해 `objectiveFact`(현재 상태 사실 정리)와
-  `timelineSummary`(전개 흐름 요약)를 생성.
+- 이슈 단위로는 사건 목록을 종합해 `objectiveFact`(현재 상태 사실 정리, 문장 수 제한 없음)와
+  `outletQuotes`(언론사별 관점 비교, '다각도 요약')를 생성.
+- `timelineSummary`(사건 전개 흐름 요약)는 아직 LLM을 적용하지 않고 휴리스틱으로만 생성
+  (`facts.py`의 `_EVENT_FACTS_USE_LLM` 플래그로 추후 전환 가능).
 - **API 키가 없으면 휴리스틱 폴백**(대표 기사 리드 문장)으로 동작해
   오프라인에서도 전체 파이프라인을 검증할 수 있다.
 
@@ -57,7 +60,7 @@ pip install -r requirements.txt
 python -m viewspectrum.pipeline demo
 
 # 2) 실제 실행
-copy .env.example .env    # LUXIA_API_KEY 등 채우기
+copy .env.example .env    # ANTHROPIC_API_KEY 등 채우기
 python -m viewspectrum.pipeline run      # 수집→클러스터링→팩트추출→내보내기
 uvicorn api.main:app --reload --port 8000  # Flutter가 붙을 API 서버
 ```
