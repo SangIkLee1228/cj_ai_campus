@@ -16,6 +16,10 @@ LUXIA_API_URL = os.getenv(
 LUXIA_API_KEY = os.getenv("LUXIA_API_KEY", "")
 LUXIA_MODEL = os.getenv("LUXIA_MODEL", "luxia3")
 
+# Claude API (Anthropic) — facts.py의 기본 LLM 제공자
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-opus-4-8")
+
 # 기사 -> 사건(event) 클러스터링
 EVENT_SIM_THRESHOLD = float(os.getenv("VS_EVENT_SIM_THRESHOLD", "0.25"))
 EVENT_WINDOW_HOURS = int(os.getenv("VS_EVENT_WINDOW_HOURS", "72"))

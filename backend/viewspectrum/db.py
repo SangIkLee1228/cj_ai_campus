@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS issues (
     updated_at       TEXT NOT NULL,
     objective_fact   TEXT NOT NULL DEFAULT '',
     timeline_summary TEXT NOT NULL DEFAULT '',
+    outlet_quotes    TEXT NOT NULL DEFAULT '[]',
     keywords         TEXT NOT NULL DEFAULT '[]',
     dirty            INTEGER NOT NULL DEFAULT 1
 );
@@ -59,6 +60,13 @@ def _migrate(conn: sqlite3.Connection) -> None:
     if "image_url" not in cols:
         conn.execute(
             "ALTER TABLE articles ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"
+        )
+        conn.commit()
+
+    issue_cols = {row[1] for row in conn.execute("PRAGMA table_info(issues)")}
+    if "outlet_quotes" not in issue_cols:
+        conn.execute(
+            "ALTER TABLE issues ADD COLUMN outlet_quotes TEXT NOT NULL DEFAULT '[]'"
         )
         conn.commit()
 

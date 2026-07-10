@@ -25,7 +25,7 @@ from pathlib import Path
 from . import config
 from .cluster import cluster_events, match_issue, top_keywords, vectorize
 from .db import get_conn, loads_list, parse_dt
-from .facts import extract_event_facts, summarize_issue
+from .facts import extract_event_facts, summarize_issue, summarize_outlet_angles
 from .preprocess import doc_tokens
 
 log = logging.getLogger(__name__)
@@ -192,20 +192,27 @@ def extract(db_path=None) -> None:
             if not events:
                 continue
             result = summarize_issue(issue["title"], events)
+
+            issue_articles = [
+                dict(r)
+                for r in conn.execute(
+                    """SELECT a.* FROM articles a
+                       JOIN events e ON a.event_id = e.id
+                       WHERE e.issue_id = ? ORDER BY a.published_at""",
+                    (issue["id"],),
+                )
+            ]
+            outlet_quotes = summarize_outlet_angles(issue_articles)
+
             # 카테고리는 소속 기사들의 피드 섹션 다수결이 LLM 추측보다 정확하다
-            majority = conn.execute(
-                """SELECT a.category FROM articles a
-                   JOIN events e ON a.event_id = e.id
-                   WHERE e.issue_id = ?
-                   GROUP BY a.category ORDER BY COUNT(*) DESC LIMIT 1""",
-                (issue["id"],),
-            ).fetchone()
-            category = majority["category"] if majority else result["category"]
+            majority = Counter(a["category"] for a in issue_articles).most_common(1)
+            category = majority[0][0] if majority else result["category"]
             conn.execute(
                 """UPDATE issues SET title = ?, category = ?, objective_fact = ?,
-                   timeline_summary = ?, dirty = 0 WHERE id = ?""",
+                   timeline_summary = ?, outlet_quotes = ?, dirty = 0 WHERE id = ?""",
                 (result["title"], category, result["objective_fact"],
-                 result["timeline_summary"], issue["id"]),
+                 result["timeline_summary"],
+                 json.dumps(outlet_quotes, ensure_ascii=False), issue["id"]),
             )
             conn.commit()
             log.info("이슈 #%d 요약: %s", issue["id"], result["title"])

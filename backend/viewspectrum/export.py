@@ -30,15 +30,19 @@ def build_issue_json(conn, issue_row) -> dict:
         )
     ]
 
-    # 다각도 요약: 언론사별 대표 헤드라인 (최신 기사 우선, 언론사당 1건)
-    outlet_quotes, seen_outlets = [], set()
-    for a in reversed(articles):
-        if a["outlet"] in seen_outlets:
-            continue
-        seen_outlets.add(a["outlet"])
-        outlet_quotes.append({"outlet": a["outlet"], "quote": a["title"]})
-        if len(outlet_quotes) >= 4:
-            break
+    # 다각도 요약: pipeline.extract()가 LLM으로 미리 생성해 저장해 둔 언론사별
+    # 관점 요약. 아직 추출 전(dirty=1 상태에서 마이그레이션된 이슈 등)이라 비어
+    # 있으면 언론사별 최신 헤드라인으로 대체한다.
+    outlet_quotes = loads_list(issue_row["outlet_quotes"])
+    if not outlet_quotes:
+        seen_outlets = set()
+        for a in reversed(articles):
+            if a["outlet"] in seen_outlets:
+                continue
+            seen_outlets.add(a["outlet"])
+            outlet_quotes.append({"outlet": a["outlet"], "quote": a["title"]})
+            if len(outlet_quotes) >= 4:
+                break
 
     # 원문 기사 링크: 최신순, url 중복 제거 (앱에서 원문으로 바로 이동)
     article_links, seen_urls = [], set()
